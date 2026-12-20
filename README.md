@@ -9,7 +9,8 @@
 - **今日待复习**：今天到期和所有逾期放在同一张表中，按「下次复习」升序排列；按「下一步」的指示，直接勾选这一行的 复习N。
 - **实时联动**：Bases 公式会根据复选框与日期实时重算 已复习 / 下次复习 / 下一步 / 状态。九次全勾完即「🎓 已毕业」，不再出现在日历与今日待办，仍保留在「全部笔记」。
 - **完整配置**：每日笔记、模板、属性类型、书签、首页 CSS 与所需核心插件都已配置好。
-- **本地优先**：不需要账号，也不需要联网；所有笔记仍是普通 Markdown 文件。
+- **内置 Git 工作流**：随库启用 **Git（中文汉化）**，即 obsidian-git 2.45.0 的简体中文构建；可直接在 Obsidian 里查看更改、提交与同步。
+- **本地优先**：日常复习不需要账号，也不需要联网；所有笔记仍是普通 Markdown 文件。Git 的远程操作由插件提供，只有主动使用或自行开启自动任务时才联网。
 
 ### 视图
 
@@ -29,11 +30,14 @@
    ```
 
 2. 在 Obsidian 选择「仓库管理 → 打开文件夹作为仓库」，选中 `ReviewNotes` 根目录（即包含 `.obsidian` 的目录）。
-3. 在「设置 → 第三方插件」关闭「受限模式」，确认 **Calendar Bases** 已启用；若没有出现，重新加载一次仓库。
+3. 在「设置 → 第三方插件」关闭「受限模式」，确认 **Calendar Bases** 和 **Git（中文汉化）** 已启用；若没有出现，重新加载一次仓库。
 4. 打开[首页](首页.md)开始使用。若首页没有正确嵌入视图，可直接打开[复习计划.base](复习计划.base)并选择「复习日历」。
 
 > **版本**：已在 Obsidian 1.15.1（Windows）验证。模板使用 Bases，需要支持 Bases 的 Obsidian 版本。
 > **请保留随库的 Calendar Bases**：这是本模板的定制修改版，**不要在社区插件商店更新或重装覆盖**。详见[第三方组件声明](THIRD_PARTY_NOTICES.md)。
+> **请保留随库的 Git（中文汉化）**：这是 obsidian-git 2.45.0 的汉化构建，**不要在社区插件商店更新或重装覆盖**，否则中文界面会丢失。来源与补丁见[本地化说明](docs/localization/README.md)。
+
+Git 插件已启用但默认不运行任何自动提交、同步或拉取任务。点击左侧功能区的 Git 图标，或在命令面板搜索「打开源代码管理视图」，即可打开中文界面。详见[使用说明](使用说明.md)。
 
 ## 🧠 复习规则速览
 
@@ -58,8 +62,9 @@ ReviewNotes/
 │   └── 2026-12-19.md               # 原模板自带示例，可改成自己的第一篇笔记
 ├── docs/
 │   ├── README.md                   # 文档资源说明
-│   └── archive/                    # 升级前的原始模板备份
-├── .obsidian/                      # 模板设置、CSS 与 Calendar Bases 定制版
+│   ├── archive/                    # 升级前的原始模板备份
+│   └── localization/               # obsidian-git 汉化说明与源码补丁
+├── .obsidian/                      # 模板设置、CSS 与随库的社区插件
 ├── THIRD_PARTY_NOTICES.md          # 第三方组件许可与修改说明
 ├── .gitattributes                  # 统一换行与二进制文件标记
 └── .gitignore
@@ -71,7 +76,9 @@ ReviewNotes/
 
 ## 📄 第三方许可
 
-随库的 [Calendar Bases](https://github.com/edrickleong/obsidian-calendar-bases) 使用 MIT License（Copyright © 2025 Edrick Leong）。本库内的版本经过修改，以支持多次日期排期、类别汇总、悬停预览、复习事件视图和中文界面；详细来源、修改说明和许可证原文见[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
+随库的 [Calendar Bases](https://github.com/edrickleong/obsidian-calendar-bases) 使用 MIT License（Copyright © 2025 Edrick Leong）。本库内的版本经过修改，以支持多次日期排期、类别汇总、悬停预览、复习事件视图和中文界面。
+
+随库的 [obsidian-git](https://github.com/vinzent03/obsidian-git) 同样使用 MIT License（Copyright © 2020 Vinzent03, Denis Olehov）。本库内的 2.45.0-zh.1 是其 2.45.0 的简体中文汉化构建；来源、修改范围和重新应用补丁的步骤见[本地化说明](docs/localization/README.md)。详细来源、修改说明和许可证原文见[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
 
 ---
 
