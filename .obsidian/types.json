@@ -1,0 +1,17 @@
+{
+  "types": {
+    "aliases": "aliases",
+    "cssclasses": "multitext",
+    "tags": "tags",
+    "学习日期": "date",
+    "复习1": "checkbox",
+    "复习2": "checkbox",
+    "复习3": "checkbox",
+    "复习4": "checkbox",
+    "复习5": "checkbox",
+    "复习6": "checkbox",
+    "复习7": "checkbox",
+    "复习8": "checkbox",
+    "复习9": "checkbox"
+  }
+}

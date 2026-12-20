@@ -1,0 +1,78 @@
+filters:
+  and:
+    - file.inFolder("笔记")
+    - file.ext == "md"
+    - if(学习日期, true, false)
+formulas:
+  reviewed: if(复习1, 1, 0) + if(复习2, 1, 0) + if(复习3, 1, 0) + if(复习4, 1, 0) + if(复习5, 1, 0) + if(复习6, 1, 0) + if(复习7, 1, 0) + if(复习8, 1, 0) + if(复习9, 1, 0)
+  due: if(学习日期, if(formula.reviewed < 9, date(学习日期) + duration(["0d","1d","2d","4d","7d","15d","30d","90d","180d"][formula.reviewed]), ""), "")
+  gap: if(学习日期, if(formula.reviewed < 9, (date(formula.due) - today()).days, ""), "")
+  status: if(学习日期, if(formula.reviewed >= 9, "🎓 已毕业", if(formula.due < today(), "🔴 逾期 " + (0 - formula.gap) + " 天", if(formula.due == today(), "🟡 今天复习", "🟢 " + formula.gap + " 天后"))), "⚠️ 缺学习日期")
+  next_step: if(学习日期, if(formula.reviewed >= 9, "—", "→ 复习" + (formula.reviewed + 1)), "—")
+  schedule_dates: if(学习日期, ["0d", "1d", "2d", "4d", "7d", "15d", "30d", "90d", "180d"].map(date(学习日期) + duration(value)), [])
+  schedule_titles: if(学习日期, ["0d", "1d", "2d", "4d", "7d", "15d", "30d", "90d", "180d"].map(if([复习1, 复习2, 复习3, 复习4, 复习5, 复习6, 复习7, 复习8, 复习9][index], "✅ 复习" + (index + 1), if(date(学习日期) + duration(value) < today(), "🔴 复习" + (index + 1), if(date(学习日期) + duration(value) == today(), "🟡 复习" + (index + 1), "⏳ 复习" + (index + 1))))), [])
+properties:
+  file.name:
+    displayName: 笔记
+  formula.reviewed:
+    displayName: 已复习
+  formula.due:
+    displayName: 下次复习
+  formula.status:
+    displayName: 状态
+  formula.next_step:
+    displayName: 下一步
+views:
+  - type: calendar
+    name: 复习日历
+    filters:
+      and:
+        - formula.reviewed < 9
+    order:
+      - formula.schedule_titles
+      - file.name
+    sort:
+      - property: formula.due
+        direction: ASC
+      - property: file.name
+        direction: ASC
+    startDate: formula.schedule_dates
+    weekStartDay: monday
+  - type: table
+    name: 今日待复习
+    filters:
+      and:
+        - formula.reviewed < 9 && formula.due <= today()
+    order:
+      - file.name
+      - formula.status
+      - formula.due
+      - formula.next_step
+      - 复习1
+      - 复习2
+      - 复习3
+      - 复习4
+      - 复习5
+      - 复习6
+      - 复习7
+      - 复习8
+      - 复习9
+    sort:
+      - property: formula.due
+        direction: ASC
+      - property: file.name
+        direction: ASC
+  - type: table
+    name: 全部笔记
+    order:
+      - file.name
+      - 学习日期
+      - formula.status
+      - formula.reviewed
+      - formula.due
+      - formula.next_step
+    sort:
+      - property: 学习日期
+        direction: DESC
+      - property: file.name
+        direction: ASC

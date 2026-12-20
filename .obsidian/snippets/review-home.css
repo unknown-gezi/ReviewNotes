@@ -1,0 +1,107 @@
+/* ReviewNotes 首页样式：更宽的仪表盘，隐藏重复的标题与笔记属性区 */
+
+.review-home {
+  --file-line-width: 1100px;
+}
+
+.review-home .inline-title,
+.review-home .metadata-container {
+  display: none !important;
+}
+
+/* 首页里的 Bases：隐藏重复的视图工具栏，只保留手写的章节标题 */
+.review-home .bases-header {
+  display: none !important;
+}
+
+/* 让嵌入的 Bases 表格与仪表盘对齐 */
+.review-home .bases-embed {
+  margin-block: 8px 22px;
+}
+
+/* 复习日历事件：两行排版更紧凑（状态 / 下一步在上，笔记名在下） */
+.bases-calendar-container .bases-calendar-event-title {
+  line-height: 1.35;
+  margin-bottom: 2px;
+}
+.bases-calendar-container .bases-calendar-event-property {
+  padding: 0;
+  line-height: 1.35;
+  opacity: 0.68;
+}
+.review-home .bases-embed .edit-block-button { display: none !important; }
+
+/* 日历按状态归类后，每天最多显示 4 类（dayMaxEvents 4）。
+   若类别超出，点击「另外 N 类」的溢出浮层也限高并在内部滚动，避免把页面撑长。 */
+.bases-calendar-container .fc-more-popover {
+  display: flex;
+  flex-direction: column;
+  max-height: min(34vh, 440px);
+}
+.bases-calendar-container .fc-more-popover .fc-popover-body {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+
+
+/* 类别化日历：同一天同一状态合并成一行，数量显示为「该类别数 / 当天总数」。 */
+.bases-calendar-container .fc-event.bases-calendar-category { border-radius: 5px !important; box-shadow: inset 3px 0 0 var(--text-faint); }
+.bases-calendar-container .fc-event.bases-calendar-category-today { background-color: color-mix(in srgb, var(--color-yellow) 20%, var(--background-secondary)) !important; box-shadow: inset 3px 0 0 var(--color-yellow); }
+.bases-calendar-container .fc-event.bases-calendar-category-overdue { background-color: color-mix(in srgb, var(--color-red) 18%, var(--background-secondary)) !important; box-shadow: inset 3px 0 0 var(--color-red); }
+.bases-calendar-container .fc-event.bases-calendar-category-future { background-color: color-mix(in srgb, var(--color-blue) 14%, var(--background-secondary)) !important; box-shadow: inset 3px 0 0 var(--color-blue); }
+.bases-calendar-container .fc-event.bases-calendar-category-done { background-color: color-mix(in srgb, var(--color-green) 16%, var(--background-secondary)) !important; box-shadow: inset 3px 0 0 var(--color-green); }
+.bases-calendar-container .review-category-summary { display: flex; align-items: center; gap: 5px; padding: 3px 6px 3px 7px; font-size: var(--font-ui-smaller); line-height: 1.5; white-space: nowrap; }
+.bases-calendar-container .review-category-icon { flex: 0 0 auto; font-size: 11px; }
+.bases-calendar-container .review-category-label { font-weight: var(--font-semibold); }
+.bases-calendar-container .review-category-count { margin-left: auto; font-variant-numeric: tabular-nums; color: var(--text-muted); }
+.bases-calendar-container .fc-event.bases-calendar-category:hover .review-category-count { color: var(--text-normal); }
+
+/* 类别明细浮层：悬停临时展开，列表独立滚动，不撑长日历；点击类别条会打开专用事件视图。 */
+.review-category-detail { position: fixed; z-index: var(--layer-popover, 60); display: flex; flex-direction: column; width: min(300px, calc(100vw - 24px)); max-height: min(28vh, 240px); overflow: hidden; background: var(--background-primary); color: var(--text-normal); border: 1px solid var(--background-modifier-border); border-radius: 10px; box-shadow: var(--shadow-l, 0 12px 32px rgba(0,0,0,.28)); font-size: var(--font-ui-small); }
+.review-category-detail.is-pinned { border-color: var(--interactive-accent); }
+.review-category-detail-list { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; gap: 1px; overflow-y: auto; overscroll-behavior: contain; padding: 3px; }
+.review-category-detail-item { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; height: auto; margin: 0; text-align: left; background: transparent; border: none; box-shadow: none; padding: 4px 8px; border-radius: 5px; cursor: pointer; color: var(--text-normal); font: inherit; }
+.review-category-detail-item:hover { background: var(--background-modifier-hover); }
+.review-category-detail-note { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.review-category-detail-step { flex: 0 0 auto; font-size: var(--font-ui-smaller); color: var(--text-muted); }
+
+/* 专用复习事件查看视图：点击日历里的类别条后在新标签页打开。 */
+.review-events-view { overflow-y: auto; }
+.review-events-inner { --review-events-accent: var(--interactive-accent); max-width: 880px; margin: 0 auto; padding: 24px clamp(18px, 4vw, 48px) 64px; }
+.review-events-inner.review-events-category-today { --review-events-accent: var(--color-yellow); }
+.review-events-inner.review-events-category-overdue { --review-events-accent: var(--color-red); }
+.review-events-inner.review-events-category-future { --review-events-accent: var(--color-blue); }
+.review-events-inner.review-events-category-done { --review-events-accent: var(--color-green); }
+.review-events-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 22px; }
+.review-events-back { height: auto; min-height: 0; padding: 6px 12px; margin: 0; border: 1px solid var(--background-modifier-border); border-radius: 7px; background: var(--background-primary); color: var(--text-normal); box-shadow: none; font: inherit; font-size: var(--font-ui-small); cursor: pointer; }
+.review-events-back:hover { background: var(--background-modifier-hover); border-color: var(--interactive-accent); }
+.review-events-breadcrumb { color: var(--text-muted); font-size: var(--font-ui-small); letter-spacing: .04em; }
+.review-events-hero { border: 1px solid var(--background-modifier-border); border-left: 4px solid var(--review-events-accent); border-radius: 14px; padding: 22px 24px; background: var(--background-secondary); margin-bottom: 24px; }
+.review-events-heading { display: flex; align-items: center; gap: 12px; }
+.review-events-icon { font-size: 30px; line-height: 1; }
+.review-events-title { margin: 0; padding: 0; font-size: 32px; font-weight: 700; line-height: 1.25; }
+.review-events-count { margin-left: auto; padding: 2px 10px; border: 1px solid var(--background-modifier-border); border-radius: 999px; background: var(--background-primary); color: var(--text-muted); font-size: var(--font-ui-small); white-space: nowrap; }
+.review-events-date { margin-top: 6px; color: var(--text-muted); font-size: var(--font-ui-small); }
+.review-events-progress { margin-top: 18px; }
+.review-events-progress-row { display: flex; align-items: baseline; gap: 10px; }
+.review-events-progress-label { color: var(--text-muted); font-size: var(--font-ui-small); }
+.review-events-progress-fraction { font-size: 22px; font-weight: var(--font-semibold); font-variant-numeric: tabular-nums; }
+.review-events-progress-percent { margin-left: auto; font-size: var(--font-ui-small); font-weight: var(--font-semibold); color: var(--text-muted); font-variant-numeric: tabular-nums; }
+.review-events-bar { height: 8px; margin: 8px 0 7px; border-radius: 99px; background: var(--background-modifier-border); overflow: hidden; }
+.review-events-bar-fill { height: 100%; min-width: 0; border-radius: inherit; background: var(--review-events-accent); }
+.review-events-progress-note { color: var(--text-muted); font-size: var(--font-ui-smaller); }
+.review-events-listhead { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 0 4px 10px; }
+.review-events-listheading { margin: 0; padding: 0; font-size: 17px; font-weight: var(--font-semibold); }
+.review-events-listhint { color: var(--text-muted); font-size: var(--font-ui-smaller); }
+.review-events-list { display: flex; flex-direction: column; gap: 6px; }
+.review-events-item { display: grid; grid-template-columns: 68px minmax(0, 1fr) auto auto; align-items: center; gap: 12px; width: 100%; height: auto; min-height: 0; margin: 0; padding: 10px 12px; border: 1px solid var(--background-modifier-border); border-radius: 8px; background: var(--background-primary); color: var(--text-normal); text-align: left; font: inherit; box-shadow: none; cursor: pointer; }
+.review-events-item:hover { background: var(--background-modifier-hover); border-color: var(--interactive-accent); }
+.review-events-item-step { justify-self: start; color: var(--text-muted); font-size: var(--font-ui-smaller); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.review-events-item-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: var(--font-semibold); }
+.review-events-item-learn { color: var(--text-muted); font-size: var(--font-ui-smaller); white-space: nowrap; }
+.review-events-item-open { color: var(--text-accent); font-size: var(--font-ui-smaller); white-space: nowrap; }
+.review-events-empty { padding: 30px 22px; border: 1px dashed var(--background-modifier-border); border-radius: 10px; color: var(--text-muted); text-align: center; }
+.review-events-footnote { margin-top: 24px; color: var(--text-muted); font-size: var(--font-ui-smaller); line-height: 1.6; }
+@media (max-width: 700px) { .review-events-item { grid-template-columns: 58px minmax(0, 1fr) auto; } .review-events-item-learn { display: none; } .review-events-title { font-size: 26px; } }

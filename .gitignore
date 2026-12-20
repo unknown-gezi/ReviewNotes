@@ -1,0 +1,19 @@
+# Obsidian per-device workspace state
+.obsidian/workspace.json
+.obsidian/workspace-mobile.json
+.obsidian/workspace.json.*
+.obsidian/workspace-mobile.json.*
+.obsidian/cache/
+
+# Local editor / OS junk
+.trash/
+*.tmp
+*.TMP
+*~RF*.TMP
+.DS_Store
+Thumbs.db
+
+# Local test fixtures — never publish
+笔记/测试数据/
+测试-E03-范围外-应排除.md
+测试说明.md
