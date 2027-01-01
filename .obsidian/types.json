@@ -4,6 +4,7 @@
     "cssclasses": "multitext",
     "tags": "tags",
     "学习日期": "date",
+    "学科": "text",
     "复习1": "checkbox",
     "复习2": "checkbox",
     "复习3": "checkbox",
