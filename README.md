@@ -1,21 +1,24 @@
 # ReviewNotes · Obsidian 间隔复习插件
 
-在自己的 Obsidian 仓库里复习 Markdown 笔记。ReviewNotes 按学习日期排好九次复习，打开面板就能看到今天到期和逾期的笔记。计划和进度都保存在笔记属性里，日常复习可离线完成。
+ReviewNotes 根据学习日期为每篇 Markdown 笔记安排九次复习。打开复习面板就能看到今天到期和逾期的笔记，也可以在月历里查看后续安排。计划和进度都保存在笔记属性里，日常复习可离线完成。
 
-## 安装到已有仓库
+## 安装插件
 
-需要 Obsidian 1.10.3 或更高版本。只需启用 ReviewNotes 即可使用待办、月历、复习事件和手动勾选表格。
+需要 Obsidian 1.10.3 或更高版本。只需安装 ReviewNotes 即可在自己的笔记库中使用全部功能。
 
-1. 解压 `review-notes-1.3.0.zip`，把里面的 **`review-notes` 文件夹**放进目标仓库的 `.obsidian/plugins/`。如果拿到的是仓库源码，请先按下方「从源码构建」生成安装包。
-2. 确认文件位置与下方目录一致。重新加载仓库，打开「设置 → 第三方插件」，如有需要先关闭受限模式，再启用 **ReviewNotes**。
-3. 点击左侧功能区的日历勾选图标，或在命令面板搜索 **ReviewNotes**，执行「打开复习面板」。
+1. 在最新版本的 **Assets** 中下载 `review-notes-<版本号>.zip`。[下载最新版本](https://github.com/unknown-gezi/ReviewNotes/releases/latest)
+2. 解压安装包，把里面的 **`review-notes` 文件夹**放进笔记库的 `.obsidian/plugins/` 目录。
+3. 重新加载笔记库，打开「设置 → 第三方插件」，按提示关闭受限模式，启用 **ReviewNotes**。
+4. 点击左侧功能区的日历勾选图标，或在命令面板搜索 **ReviewNotes**，执行「打开复习面板」。
 
 ```text
-你的仓库/.obsidian/plugins/review-notes/
+你的笔记库/.obsidian/plugins/review-notes/
 ├── manifest.json
 ├── main.js
 └── styles.css
 ```
+
+更新时，用新版本替换上面三个文件，保留存放插件设置的 `data.json`，然后重新启用插件。
 
 ## 开始复习
 
@@ -26,11 +29,11 @@
 
 在「月历」里，色条按逾期、今天、未来和已完成汇总。数字表示这一类的次数与当天总次数，极窄时只显示该类次数。悬停约半秒可预览清单，点击可打开当天这一类的完整列表和当天完成度。
 
-## 沿用原模板的笔记
+## 复习范围与笔记属性
 
-直接在原仓库安装插件，或把原来的 Markdown 笔记复制到目标仓库。插件自动读取已有的 `学习日期`、`学科` 和 `复习1` 至 `复习9`，沿用原先的勾选进度。
+插件默认收录整个笔记库中带有效 `学习日期` 的 Markdown 笔记。已有的 ReviewNotes 笔记会自动沿用原先的勾选进度。安装后打开「全部笔记」即可核对。
 
-默认收录整个仓库中带有效 `学习日期` 的 Markdown 笔记。想沿用原模板的范围，在「设置 → ReviewNotes → 复习范围」选择 `笔记`。选定文件夹后，插件会收录其所有子文件夹，新建复习笔记也会放进所选文件夹。选择「整个仓库」时，新建位置跟随 Obsidian 的文件设置。
+在「设置 → ReviewNotes → 复习范围」选择文件夹后，插件只收录该文件夹及其子文件夹中的笔记，并将新建的复习笔记放在所选文件夹。选择「整个仓库」时，新建位置跟随 Obsidian 的文件设置。
 
 | 笔记属性 | 类型 | 用途 |
 | --- | --- | --- |
@@ -44,17 +47,11 @@
 
 ## 从源码构建
 
-使用 Node.js 18 或更高版本，在仓库根目录运行以下命令。
+使用 Node.js 18 或更高版本，在项目根目录运行以下命令。
 
 ```bash
 npm ci
 npm run build
 ```
 
-构建会校验版本、检查 TypeScript 并将 `src/main.ts` 打包为根目录的 `main.js`。安装包位于 `dist/review-notes-1.3.0.zip`，其中包含 `review-notes/` 目录及上述三个文件。
-
-## 原版仓库模板
-
-如需使用带每日笔记、书签、模板和 Git 的原版工作流，可以把含 `.obsidian` 的仓库根目录作为独立仓库打开。启用 Bases 和随库的定制版 Calendar Bases 后，打开「首页」即可使用嵌入视图。模板还附带 Git（中文汉化）以便管理版本。[首页](首页.md) · [模板使用说明](使用说明.md)
-
-随模板提供的 Calendar Bases 和 Git 均采用 MIT 许可证。更新这两个插件时请保留定制版本，源码来源、修改范围和许可证全文见下方文档。[第三方组件声明](THIRD_PARTY_NOTICES.md) · [Git 汉化说明](docs/localization/README.md)
+构建会检查 TypeScript 类型，核对 `manifest.json`、`package.json` 和 `versions.json` 中的版本信息，再将 `src/main.ts` 打包为根目录的 `main.js`。生成的 `dist/review-notes-<版本号>.zip` 可按上面的步骤直接安装。

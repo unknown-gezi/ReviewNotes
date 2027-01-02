@@ -1,4 +1,4 @@
-# Normalize text files to LF for consistent Obsidian vaults on all platforms
+# Keep plugin sources and build inputs consistent across platforms
 * text=auto eol=lf
 
 # Keep binary assets untouched

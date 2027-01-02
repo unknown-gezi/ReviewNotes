@@ -1,25 +1,17 @@
-# Obsidian per-device workspace state
-.obsidian/workspace.json
-.obsidian/workspace-mobile.json
-.obsidian/workspace.json.*
-.obsidian/workspace-mobile.json.*
-.obsidian/cache/
-
-# Local editor / OS junk
-.trash/
-*.tmp
-*.TMP
-*~RF*.TMP
-.DS_Store
-Thumbs.db
-
-# Local test fixtures — never publish
-笔记/测试数据/
-测试-E03-范围外-应排除.md
-测试说明.md
-
-# ReviewNotes plugin build and local settings
+# Dependencies and generated plugin files
 /node_modules/
 /main.js
 /dist/
-/.obsidian/plugins/review-notes/
+
+# Local plugin settings and development workspace
+/data.json
+/.obsidian/
+/.agents/
+/test/
+.trash/
+
+# Editor and OS files
+*.tmp
+*.TMP
+.DS_Store
+Thumbs.db
