@@ -1,7 +1,7 @@
 /* ReviewNotes 首页样式：更宽的仪表盘，隐藏重复的标题与笔记属性区 */
 
 .review-home {
-  --file-line-width: 1100px;
+  --file-line-width: clamp(1480px, 90vw, 1800px);
 }
 
 .review-home .inline-title,
@@ -9,14 +9,73 @@
   display: none !important;
 }
 
-/* 首页里的 Bases：隐藏重复的视图工具栏，只保留手写的章节标题 */
+/* 首页里的 Bases 使用外层标题 */
 .review-home .bases-header {
   display: none !important;
 }
 
-/* 让嵌入的 Bases 表格与仪表盘对齐 */
-.review-home .bases-embed {
-  margin-block: 8px 22px;
+/* 首页工作区按实际可用宽度排列 */
+.review-home .callout[data-callout="review-board"] {
+  container: review-board / inline-size;
+}
+.review-home [data-callout="review-board"] .callout-content {
+  padding: 0;
+  overflow: visible;
+}
+.review-home [data-callout="review-board"],
+.review-home [data-callout="review-board"] > .callout-content > .callout {
+  background: transparent;
+  border: 0;
+  padding: 0;
+  box-shadow: none;
+  margin: 0;
+  min-width: 0;
+  overflow: visible;
+}
+.review-home [data-callout="review-board"] > .callout-title,
+.review-home [data-callout="review-board"] .callout-title .callout-icon { display: none; }
+.review-home [data-callout="review-board"] .callout-title {
+  color: var(--text-normal);
+  font-size: 1.45em;
+  font-weight: var(--font-semibold);
+  line-height: 1.4;
+  margin-bottom: 14px;
+  padding: 0;
+}
+.review-home [data-callout="review-board"] .callout-content > p,
+.review-home [data-callout="review-board"] .bases-embed {
+  margin: 0;
+}
+.review-home [data-callout="review-board"] .callout .callout-content > p:last-child {
+  margin-top: 10px;
+  font-size: var(--font-ui-small);
+  color: var(--text-faint);
+}
+.review-home [data-callout="review-board"] > .callout-content {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 26px;
+}
+
+.review-home .cm-embed-block:has([data-callout="review-board"]) {
+  --embed-block-shadow-hover: none;
+}
+
+@container review-board (min-width: 900px) {
+  .review-home [data-callout="review-board"] > .callout-content {
+    grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
+    gap: clamp(28px, 3cqi, 50px);
+  }
+  .review-home [data-callout="review-board"] .review-toolbar { display: none; }
+  .review-home [data-callout="review-board"] .fc .fc-header-toolbar { padding: 0 0 10px !important; }
+  .review-home [data-callout="review-board"] .fc .fc-toolbar-chunk:empty { display: none; }
+  .review-home [data-callout="review-board"] .fc .fc-daygrid-day-frame {
+    min-height: clamp(60px, calc((100vh - 400px) / 6), 108px);
+  }
+  .review-home [data-callout="review-board"] .fc .fc-daygrid-day-events { min-height: 0; margin-bottom: 2px; }
+  .review-home [data-callout="review-board"] .fc .fc-daygrid-day-number { line-height: 1.3; }
+  .review-home [data-callout="review-board"] .fc .fc-col-header-cell { padding-block: 6px !important; }
+  .review-home [data-callout="review-board"] .review-queue-row { padding: 9px 4px; gap: 6px 14px; }
 }
 
 /* 复习日历事件：两行排版更紧凑（状态 / 下一步在上，笔记名在下） */
@@ -55,8 +114,6 @@
 .bases-calendar-container .review-category-summary { display: flex; align-items: center; gap: 5px; padding: 3px 6px 3px 7px; font-size: var(--font-ui-smaller); line-height: 1.5; white-space: nowrap; }
 .bases-calendar-container .review-category-icon { flex: 0 0 auto; font-size: 11px; }
 .bases-calendar-container .review-category-label { font-weight: var(--font-semibold); }
-.bases-calendar-container .review-category-count { margin-left: auto; font-variant-numeric: tabular-nums; color: var(--text-muted); }
-.bases-calendar-container .fc-event.bases-calendar-category:hover .review-category-count { color: var(--text-normal); }
 
 /* 类别明细浮层：悬停临时展开，列表独立滚动，不撑长日历；点击类别条会打开专用事件视图。 */
 .review-category-detail { position: fixed; z-index: var(--layer-popover, 60); display: flex; flex-direction: column; width: min(300px, calc(100vw - 24px)); max-height: min(28vh, 240px); overflow: hidden; background: var(--background-primary); color: var(--text-normal); border: 1px solid var(--background-modifier-border); border-radius: 10px; box-shadow: var(--shadow-l, 0 12px 32px rgba(0,0,0,.28)); font-size: var(--font-ui-small); }
@@ -106,197 +163,229 @@
 .review-events-footnote { margin-top: 24px; color: var(--text-muted); font-size: var(--font-ui-smaller); line-height: 1.6; }
 @media (max-width: 700px) { .review-events-item { grid-template-columns: 58px minmax(0, 1fr) auto; } .review-events-item-learn { display: none; } .review-events-title { font-size: 26px; } }
 
-/* 首页复习工具条与一键复习列表 */
-.review-toolbar {
+/* 在分栏中先给数量留空间，完整类别可从提示和事件清单查看。 */
+.bases-calendar-container {
+  container: review-calendar / inline-size;
+}
+
+/* 切回标签页时，FullCalendar 暂时保留隐藏时测得的 0px 宽度。 */
+.bases-calendar-container .fc-daygrid-body {
+  min-width: 100%;
+}
+
+.bases-calendar-container .review-category-count {
+  min-width: 0;
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-normal);
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+@container review-calendar (max-width: 930px) {
+  .bases-calendar-container .review-category-label { display: none; }
+  .bases-calendar-container .review-category-summary {
+    padding: 3px 4px 3px 6px;
+    justify-content: center;
+    gap: 3px;
+  }
+  .bases-calendar-container .review-category-count { margin: 0; }
+}
+
+@container review-calendar (min-width: 620px) and (max-width: 930px) {
+  .bases-calendar-container .review-category-icon { display: none; }
+  .bases-calendar-container .review-category-label { display: block; }
+  .bases-calendar-container .review-category-summary {
+    justify-content: space-between;
+    font-size: 11px;
+    padding-inline: 6px 3px;
+  }
+}
+
+@container review-calendar (max-width: 455px) {
+  .bases-calendar-container .review-category-icon { display: none; }
+  .bases-calendar-container .review-category-summary {
+    font-size: 11px;
+    padding: 4px 1px 4px 4px;
+  }
+  .bases-calendar-container .fc .fc-header-toolbar { padding: 6px 0 !important; }
+  .bases-calendar-container .fc .fc-toolbar-title { font-size: 15px !important; }
+  .bases-calendar-container .fc .fc-toolbar-chunk:empty { display: none; }
+  .bases-calendar-container .fc .fc-button { padding: 4px !important; }
+}
+
+/* 筛选和待办 */
+.review-toolbar,
+.review-queue-top,
+.review-queue-tools,
+.review-status-tabs,
+.review-subject-filter,
+.review-queue-meta,
+.review-queue-pager,
+.review-session-meta,
+.review-session-actions {
   display: flex;
+  align-items: center;
   flex-wrap: wrap;
-  align-items: center;
-  gap: 6px 10px;
+  gap: 8px;
   min-width: 0;
-  margin-bottom: 8px;
-  padding: 6px 8px;
-  border: 1px solid var(--background-modifier-border);
-  border-radius: 8px;
-  background: var(--background-secondary);
 }
 
-.review-subject-filter {
-  display: flex;
-  flex: 0 1 240px;
-  align-items: center;
-  gap: 6px;
-  min-width: 0;
-  max-width: 100%;
+.review-toolbar,
+.review-queue,
+.review-subject-filter,
+.review-session-meta,
+.review-session-position {
   color: var(--text-muted);
   font-size: var(--font-ui-small);
 }
 
-.review-subject-filter select.dropdown {
-  width: auto;
-  min-width: 0;
-  max-width: min(220px, 100%);
-  font-size: var(--font-ui-small);
-}
-
+.review-toolbar { margin: 4px 0 8px; }
+.review-subject-filter { max-width: 100%; flex-wrap: nowrap; }
+.review-subject-filter > span { flex: none; }
+.review-subject-filter select.dropdown { min-width: 0; max-width: 180px; }
 .review-queue {
+  container: review-queue / inline-size;
   min-width: 0;
-  margin-block: 8px 20px;
-}
-
-.review-queue-count,
-.review-queue-progress,
-.review-queue-schedule time {
-  color: var(--text-muted);
-  font-size: var(--font-ui-smaller);
+  margin: 4px 0;
+  font-family: var(--font-interface);
   font-variant-numeric: tabular-nums;
 }
 
-.review-undo {
-  height: auto;
-  min-height: 30px;
-  margin-left: auto;
-  padding: 4px 10px;
-  font-size: var(--font-ui-smaller);
+.review-queue [hidden], .review-session [hidden] { display: none !important; }
+.review-queue button, .review-session button { cursor: pointer; min-height: 32px; }
+.review-queue button:disabled, .review-session button:disabled { cursor: default; opacity: .5; }
+.review-queue button:focus-visible, .review-session button:focus-visible {
+  outline: 2px solid var(--interactive-accent);
+  outline-offset: 2px;
 }
 
-.review-undo:disabled {
-  cursor: default;
-  opacity: 0.45;
-}
-
-.review-queue-list {
-  display: flex;
-  flex-direction: column;
+.review-queue-top { justify-content: space-between; margin-bottom: 12px; }
+.review-status-tabs { gap: 3px; }
+.review-queue button.review-status-tab {
+  display: inline-flex;
   gap: 6px;
-  min-width: 0;
-  container: review-queue / inline-size;
+  padding: 4px 10px;
+  border: 0;
+  box-shadow: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: var(--font-ui-small);
+}
+.review-queue button.review-status-tab:hover { background: var(--background-modifier-hover); }
+.review-queue button.review-status-tab[aria-pressed="true"] {
+  background: var(--background-modifier-active-hover);
+  color: var(--text-normal);
+  font-weight: var(--font-semibold);
+}
+.review-queue-count { font-weight: var(--font-semibold); }
+.review-status-tab[data-status="overdue"] .review-queue-count { color: var(--text-error); }
+.review-queue .review-start { padding-inline: 18px; font-weight: var(--font-semibold); }
+.review-queue-tools { margin-bottom: 12px; }
+.review-queue-tools input.review-search { flex: 1 1 130px; min-width: 0; height: 32px; }
+.review-queue-list {
+  border-block: 1px solid var(--background-modifier-border);
+  color: var(--text-normal);
 }
 
 .review-queue-row {
   display: grid;
-  grid-template-columns: minmax(150px, 1fr) auto minmax(120px, auto) auto;
-  grid-template-areas: "note progress schedule complete";
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  grid-template-areas: "note schedule complete";
   align-items: center;
-  gap: 10px;
-  min-width: 0;
-  padding: 10px 12px;
-  border: 1px solid var(--background-modifier-border);
-  border-radius: 8px;
-  background: var(--background-primary);
+  gap: 6px 22px;
+  padding: 12px 4px;
 }
-
-.review-queue-note {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 2px;
-  grid-area: note;
-  min-width: 0;
-}
-
+.review-queue-row + .review-queue-row { border-top: 1px solid var(--background-modifier-border); }
+.review-queue-row:hover { background: var(--background-primary-alt); }
+.review-queue-note { grid-area: note; min-width: 0; }
 .review-queue-note a.internal-link {
-  max-width: 100%;
   color: var(--text-normal);
+  font-size: var(--font-text-size);
   font-weight: var(--font-semibold);
-  line-height: 1.4;
+  line-height: 1.35;
   overflow-wrap: anywhere;
   text-decoration: none;
 }
-
-.review-queue-note a.internal-link:hover {
-  color: var(--text-accent);
-  text-decoration: underline;
-}
-
-.review-queue-subject {
-  max-width: 100%;
-  overflow: hidden;
+.review-queue-note a.internal-link:hover { color: var(--text-accent); text-decoration: underline; }
+.review-queue-meta, .review-queue-schedule time {
   color: var(--text-muted);
   font-size: var(--font-ui-smaller);
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
-
-.review-queue-progress {
-  grid-area: progress;
-  white-space: nowrap;
-}
-
-.review-queue-schedule {
+.review-queue-meta { margin-top: 4px; gap: 3px 12px; }
+.review-queue-subject { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.review-queue-progress, .review-steps { display: inline-flex; align-items: center; gap: 8px; }
+.review-steps { gap: 2px; }
+.review-steps > span { width: 6px; height: 5px; border-radius: 2px; background: var(--background-modifier-border); }
+.review-steps .is-done { background: var(--interactive-accent); }
+.review-queue-schedule { grid-area: schedule; display: grid; gap: 2px; justify-items: end; }
+.review-queue-status { font-weight: var(--font-medium); }
+.review-queue-status.is-overdue { color: var(--text-error); }
+.review-queue-status.is-today { color: var(--text-accent); }
+.review-complete { grid-area: complete; justify-self: end; white-space: nowrap; }
+.review-queue-pager { justify-content: flex-end; gap: 12px; margin-top: 10px; font-size: var(--font-ui-smaller); }
+.review-queue-empty {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
-  gap: 2px 8px;
-  grid-area: schedule;
-  min-width: 0;
-  font-size: var(--font-ui-smaller);
-}
-
-.review-queue-status {
-  color: var(--text-normal);
-  font-weight: var(--font-medium);
-}
-
-.review-queue-schedule time {
-  white-space: nowrap;
-}
-
-.review-complete {
-  justify-self: end;
-  min-width: 104px;
-  min-height: 32px;
-  height: auto;
-  margin: 0;
-  padding: 5px 12px;
-  grid-area: complete;
-  white-space: nowrap;
-}
-
-.review-queue-empty {
-  margin: 0;
-  padding: 16px;
-  border: 1px dashed var(--background-modifier-border);
-  border-radius: 8px;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  padding: 22px 12px;
   color: var(--text-muted);
-  font-size: var(--font-ui-small);
   text-align: center;
 }
 
-@container review-queue (max-width: 560px) {
-  .review-queue-row {
-    grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-areas:
-      "note complete"
-      "progress complete"
-      "schedule schedule";
-    align-items: center;
-    row-gap: 5px;
-  }
-
-  .review-complete {
-    align-self: center;
-  }
+@container review-queue (max-width: 440px) {
+  .review-status-tabs { flex: 1 0 100%; }
+  .review-queue button.review-status-tab { flex: auto; padding-inline: 5px; }
+  .review-queue .review-start { flex: 1 1 100%; }
+  .review-queue-tools .review-subject-filter { flex: 1 1 100px; }
+  .review-queue-tools input.review-search { flex: 1 1 100%; order: 1; }
+  .review-queue-row { grid-template-areas: "note complete" "schedule schedule"; grid-template-columns: minmax(0, 1fr) auto; column-gap: 10px; }
+  .review-queue-schedule { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; }
+  .review-steps { display: none; }
+  .review-queue-pager { justify-content: center; }
+  .review-complete { padding-inline: 9px; }
 }
 
-@container review-queue (max-width: 400px) {
-  .review-queue-row {
-    column-gap: 8px;
-    padding: 9px 10px;
-  }
-
-  .review-complete {
-    min-width: 88px;
-    padding-inline: 9px;
-  }
+@container review-queue (max-width: 255px) {
+  .review-queue-row { grid-template-areas: "note" "schedule" "complete"; grid-template-columns: minmax(0, 1fr); }
+  .review-complete { justify-self: stretch; }
+  .review-queue-pager { gap: 4px; }
 }
 
-@container review-queue (max-width: 250px) {
-  .review-queue-row {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-areas: "note" "progress" "schedule" "complete";
-  }
-
-  .review-complete {
-    justify-self: stretch;
-  }
+/* 连续复习：正文独立滚动，翻篇和撤销始终在手边。 */
+.modal.review-session {
+  width: min(740px, 94vw);
+  height: min(740px, 85vh);
+  max-height: 94dvh;
+  padding: clamp(16px, 4vw, 30px);
+  display: flex;
+  flex-direction: column;
+}
+.review-session .modal-header { margin-bottom: 6px; }
+.review-session .modal-title { margin: 0; min-width: 0; padding-right: 20px; }
+.review-session-position { display: block; font-weight: var(--font-normal); margin-bottom: 5px; }
+.review-session-title { display: block; font-size: var(--h2-size); overflow-wrap: anywhere; max-height: 15vh; overflow: auto; }
+.review-session .modal-content { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+.review-session-meta { justify-content: space-between; padding-bottom: 12px; }
+.review-session-meta span { overflow-wrap: anywhere; }
+.review-session .review-reading {
+  flex: 1;
+  min-height: 0;
+  padding: 12px 10px 16px 0;
+  border-block: 1px solid var(--background-modifier-border);
+  overflow: auto;
+  overscroll-behavior: contain;
+  font-size: var(--font-text-size);
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+.review-session-actions { justify-content: flex-end; padding-top: 16px; }
+.review-session-actions .review-undo { margin-right: auto; }
+.review-session-actions .review-advance { min-width: 116px; }
+@media (max-width: 480px) {
+  .review-session-actions { gap: 5px; }
+  .review-session-actions button { min-width: 0; min-height: 40px; padding-inline: 9px; }
+  .review-session-actions .review-advance { min-width: 0; }
 }

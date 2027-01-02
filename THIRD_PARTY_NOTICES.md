@@ -9,7 +9,7 @@
 - 上游版本：0.2.8
 - 许可证：MIT License
 
-随库路径：`.obsidian/plugins/calendar-bases/`。其中 `main.js` 和 `styles.css` 是本模板的修改版，不是从社区插件商店安装的原版；修改包括多次复习日期排期、按日期与类别汇总、悬停预览、复习事件专用查看视图、文件变化同步、一键复习队列与单次撤销、学科筛选、中文界面与配套样式。请勿在社区插件市场直接更新或重装覆盖该目录；升级前请先备份。
+本模板修改了 `.obsidian/plugins/calendar-bases/` 中的 `main.js` 和 `styles.css`。修改包括多次复习日期排期、按日期与类别汇总、悬停预览、复习事件视图与返回导航、文件变化同步、待办搜索与分页、学科及到期状态筛选、连续阅读与复习、单次撤销、中文界面和配套样式。请保留随库版本，升级前请先备份该目录。
 
 许可证原文也保存在 [`.obsidian/plugins/calendar-bases/LICENSE`](.obsidian/plugins/calendar-bases/LICENSE)。以下为许可证全文：
 

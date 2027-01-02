@@ -17,3 +17,9 @@ Thumbs.db
 笔记/测试数据/
 测试-E03-范围外-应排除.md
 测试说明.md
+
+# ReviewNotes plugin build and local settings
+/node_modules/
+/main.js
+/dist/
+/.obsidian/plugins/review-notes/

@@ -22,28 +22,498 @@ function __cbLeaveCategoryDetail(anchor){let d=__cbDetail;if(d.showTimer&&(!anch
 function __cbQueueCategoryDetail(group,anchor,app){let d=__cbDetail;if(!group||!anchor||!anchor.isConnected)return;if(d.el&&d.anchor===anchor&&d.group===group){__cbCancelDetailTimer();return;}if(d.el||d.timer||d.showTimer)__cbCloseCategoryDetail();d.showAnchor=anchor;d.showTimer=window.setTimeout(function(){d.showTimer=0;d.showAnchor=null;if(anchor.isConnected)__cbShowCategoryDetail(group,anchor,false,app);},500);}
 function __cbShowCategoryDetail(group,anchor,pin,app){let d=__cbDetail;if(!group||!anchor||!anchor.isConnected)return;__cbCancelDetailTimer();if(d.el&&d.anchor===anchor&&d.group===group){if(pin){if(d.pinned){__cbCloseCategoryDetail();return;}d.pinned=true;d.el.classList.add("is-pinned");}return;}__cbCloseCategoryDetail();let el=document.createElement("div");el.className="review-category-detail";el.setAttribute("role","dialog");el.setAttribute("aria-label",group.label+" · "+group.count+" 条");let list=document.createElement("div");list.className="review-category-detail-list";let members=group.members.slice().sort(function(a,b){return a.occurrence-b.occurrence||a.note.localeCompare(b.note);});for(let m of members){let btn=document.createElement("button");btn.type="button";btn.className="review-category-detail-item";let nm=document.createElement("span");nm.className="review-category-detail-note";nm.textContent=m.note;let st=document.createElement("span");st.className="review-category-detail-step";st.textContent=m.step;btn.appendChild(nm);btn.appendChild(st);btn.title=m.note+" · "+m.step;btn.addEventListener("click",function(ev){ev.preventDefault();ev.stopPropagation();let nt=ev.ctrlKey||ev.metaKey;__cbCloseCategoryDetail();if(app&&app.workspace)app.workspace.openLinkText(m.entry.file.path,"",nt);});list.appendChild(btn);}el.appendChild(list);el.style.visibility="hidden";el.style.left="0px";el.style.top="0px";document.body.appendChild(el);d.el=el;d.anchor=anchor;d.group=group;d.pinned=!!pin;if(pin)el.classList.add("is-pinned");el.addEventListener("mouseenter",function(){__cbCancelDetailTimer();});el.addEventListener("mouseleave",function(){__cbLeaveCategoryDetail();});d.outside=function(ev){if(!d.el)return;if(d.el.contains(ev.target))return;if(d.anchor&&d.anchor.contains(ev.target))return;__cbCloseCategoryDetail();};document.addEventListener("pointerdown",d.outside,true);d.keydown=function(ev){if(ev.key==="Escape")__cbCloseCategoryDetail();};document.addEventListener("keydown",d.keydown,true);d.reflow=function(){__cbPositionDetail();};window.addEventListener("scroll",d.reflow,true);window.addEventListener("resize",d.reflow);__cbPositionDetail();el.style.visibility="visible";}
 
-var ES=require("obsidian"),et=dt(gn());var pS=dt(gn());var gS=dt(gn()),hu=(0,gS.createContext)(void 0);var mS=()=>(0,pS.useContext)(hu);var $e=dt(Ar()),SS=({entries:t,weekStartDay:e,properties:n,onEntryClick:l,onEntryContextMenu:a,onEventDrop:i,editable:r,calendarHandleRef:s})=>{var v;let o=mS(),u=(0,et.useRef)(null),c=(0,et.useRef)({hoverPopover:null});(0,et.useEffect)(()=>(s&&(s.current={updateSize:()=>{var m;return(m=u.current)==null?void 0:m.getApi().updateSize()}}),()=>{s&&(s.current=null)}),[s]);(0,et.useEffect)(()=>{__cbCloseCategoryDetail();return()=>__cbCloseCategoryDetail()},[]),(0,et.useEffect)(()=>{__cbCloseCategoryDetail()},[t]);let __cbRawH=t.map(m=>{let C=m.endDate;if(m.endDate){let R=new Date(m.startDate.getFullYear(),m.startDate.getMonth(),m.startDate.getDate()),_=new Date(m.endDate.getFullYear(),m.endDate.getMonth(),m.endDate.getDate());R.getTime()===_.getTime()?C=void 0:(C=new Date(m.endDate),C.setDate(C.getDate()+1))}return{id:m.entry.file.path+"#"+m.occurrence,title:m.entry.file.basename,start:m.startDate,end:C,allDay:!0,extendedProps:{entry:m.entry,originalEndDate:m.endDate,occurrence:m.occurrence}}}),h=__cbGroupCalendarEvents(__cbRawH,n,o),d=(0,et.useCallback)(m=>{let Q=m.event.extendedProps.categoryGroup;if(Q){m.jsEvent.preventDefault();m.jsEvent.stopPropagation();__cbOpenCategoryView(Q,o);return;}let C=m.jsEvent.target,R=m.event.extendedProps.entry,_=m.jsEvent.ctrlKey||m.jsEvent.metaKey;if(C.closest("a.tag")||C.closest(".internal-link"))return;let N=C.closest("a.external-link");N!=null&&N.href||(m.jsEvent.preventDefault(),l(R,_))},[o,l]),f=(0,et.useRef)(new WeakMap),y=(0,et.useCallback)(m=>{let Q=m.event.extendedProps.categoryGroup;if(Q){__cbQueueCategoryDetail(Q,m.el,o);return;}let C=m.event.extendedProps.entry,R=m.el;o&&o.workspace.trigger("hover-link",{event:m.jsEvent,source:"bases",hoverParent:c.current,targetEl:R,linktext:C.file.path});let _=f.current.get(R);_&&R.removeEventListener("contextmenu",_);let T=M=>{M.preventDefault();let N={nativeEvent:M,currentTarget:R,target:M.target,preventDefault:()=>M.preventDefault(),stopPropagation:()=>M.stopPropagation()};a(N,C)};f.current.set(R,T),R.addEventListener("contextmenu",T)},[o,a]),b=(0,et.useCallback)(async m=>{if(!i){m.revert();return}let C=m.event.extendedProps.entry,R=m.event.extendedProps.originalEndDate,_=m.event.start,T=m.event.end;if(!_){m.revert();return}let M;R&&(T?(M=new Date(T),M.setDate(M.getDate()-1)):M=new Date(_));try{await i(C,_,M)}catch(N){m.revert()}},[i]),A=(0,et.useCallback)(m=>{if(!m||!m.isTruthy())return!1;let C=m.toString();return!!(C&&C.trim().length>0)},[]),g=({value:m})=>{let C=(0,et.useCallback)(R=>{if(R&&o){for(;R.firstChild;)R.removeChild(R.firstChild);if(!(m instanceof ES.DateValue)){m.renderTo(R,o.renderContext);return}if("date"in m&&m.date&&m.date instanceof Date){"time"in m&&m.time?R.appendChild(document.createTextNode(m.date.toLocaleDateString(void 0,{year:"numeric",month:"short",day:"numeric",hour:"2-digit",minute:"2-digit"}))):R.appendChild(document.createTextNode(m.date.toLocaleDateString(void 0,{year:"numeric",month:"short",day:"numeric"})));return}}},[m]);return(0,$e.jsx)("span",{ref:C})},p=(0,et.useCallback)(m=>{let Q=m.event.extendedProps.categoryGroup;if(Q)return (0,$e.jsxs)("div",{className:"bases-calendar-event-content review-category-summary review-category-summary-"+Q.category,children:[(0,$e.jsx)("span",{className:"review-category-icon",children:Q.icon}),(0,$e.jsx)("span",{className:"review-category-label",children:Q.label}),(0,$e.jsx)("span",{className:"review-category-count",children:Q.count+" / "+Q.total})]});if(!o)return null;let C=m.event.extendedProps.entry,R=[];for(let _ of n){let T=O1(C,_);if(T&&Array.isArray(T.data))T=T.data[m.event.extendedProps.occurrence];if(T&&A(T))R.push({propertyId:_,value:T})}if(R.length>0){let _=R[0],T=R.slice(1);return(0,$e.jsxs)("div",{className:"bases-calendar-event-content",children:[(0,$e.jsx)("div",{className:"bases-calendar-event-title",children:(0,$e.jsx)(g,{value:_.value})}),T.length>0&&(0,$e.jsx)("div",{className:"bases-calendar-event-properties",children:T.map(({propertyId:M,value:N})=>(0,$e.jsx)("div",{className:"bases-calendar-event-property",children:(0,$e.jsx)("span",{className:"bases-calendar-event-property-value",children:(0,$e.jsx)(g,{value:N})})},M))})]})}else return(0,$e.jsx)("div",{className:"bases-calendar-event-content",children:(0,$e.jsx)("div",{className:"bases-calendar-event-title",children:C.file.basename})})},[n,o,A]);return(0,$e.jsx)(ka,{ref:u,plugins:[oS,dS],initialView:"dayGridMonth",firstDay:e,headerToolbar:{left:"",center:"title",right:"prev,today,next"},locale:{code:"zh-cn",week:{dow:1,doy:4},buttonText:{prev:"上月",next:"下月",today:"今天",year:"年",month:"月",week:"周",day:"日",list:"日程"},weekText:"周",allDayText:"全天",moreLinkText:function(n){return "另外 "+n+" 类"},noEventsText:"没有事件显示"},navLinks:!1,events:h,eventContent:p,eventClick:d,eventMouseEnter:y,eventMouseLeave:m=>{if(m.event.extendedProps.categoryGroup)__cbLeaveCategoryDetail(m.el)},eventOrder:(a,b)=>(a.extendedProps.categoryRank??99)-(b.extendedProps.categoryRank??99),eventDrop:m=>void b(m),height:"auto",dayMaxEvents:4,fixedWeekCount:!0,fixedMirrorParent:(v=document.body)!=null?v:void 0,eventDurationEditable:!1,editable:r})};function O1(t,e){try{return t.getValue(e)}catch(n){return null}}var pu=dt(Ar()),ng="calendar",Dr=class extends dn.BasesView{constructor(n,l){super(n);this.type=ng;this.root=null;this.calendarHandleRef=mu.default.createRef();this.entries=[];this.startDateProp=null;this.endDateProp=null;this.weekStartDay=1;this.scrollEl=l,this.containerEl=l.createDiv({cls:"bases-calendar-container is-loading",attr:{tabIndex:0}})}onload(){}onunload(){this.root&&(this.root.unmount(),this.root=null),this.entries=[]}onResize(){var n;(n=this.calendarHandleRef.current)==null||n.updateSize()}focus(){this.containerEl.focus({preventScroll:!0})}onDataUpdated(){this.containerEl.removeClass("is-loading"),this.loadConfig(),this.updateCalendar()}loadConfig(){var a;this.startDateProp=this.config.getAsPropertyId("startDate"),this.endDateProp=this.config.getAsPropertyId("endDate");let n=this.config.get("weekStartDay"),l={sunday:0,monday:1,tuesday:2,wednesday:3,thursday:4,friday:5,saturday:6};this.weekStartDay=n&&(a=l[n])!=null?a:1}updateCalendar(){var n,l;if(!this.data||!this.startDateProp){(n=this.root)==null||n.unmount(),this.root=null,this.containerEl.empty(),this.containerEl.createDiv("bases-calendar-empty").textContent="Configure a start date property to display entries";return}this.entries=[];for(let a of this.data.data){let q=O1(a,this.startDateProp),d=q&&Array.isArray(q.data)?q.data:[q];let r=this.endDateProp&&(l=this.extractDate(a,this.endDateProp))!=null?l:void 0;for(let z=0;z<d.length;z++){let i=d[z];if(i instanceof dn.DateValue&&i.date instanceof Date)this.entries.push({entry:a,startDate:i.date,endDate:r,occurrence:z})}}this.renderReactCalendar()}renderReactCalendar(){this.root||(this.root=(0,AS.createRoot)(this.containerEl)),this.root.render((0,pu.jsx)(mu.StrictMode,{children:(0,pu.jsx)(hu.Provider,{value:this.app,children:(0,pu.jsx)(SS,{entries:this.entries,weekStartDay:this.weekStartDay,properties:this.config.getOrder()||[],onEntryClick:(n,l)=>{this.app.workspace.openLinkText(n.file.path,"",l)},onEntryContextMenu:(n,l)=>{n.preventDefault(),this.showEntryContextMenu(n.nativeEvent,l)},onEventDrop:(n,l,a)=>this.updateEntryDates(n,l,a),editable:this.isEditable(),calendarHandleRef:this.calendarHandleRef})})}))}isEditable(){return!this.startDateProp||(0,dn.parsePropertyId)(this.startDateProp).type!=="note"?!1:this.endDateProp?(0,dn.parsePropertyId)(this.endDateProp).type==="note":!0}extractDate(n,l){try{let a=n.getValue(l);return!a||!(a instanceof dn.DateValue)?null:"date"in a&&a.date&&a.date instanceof Date?a.date:null}catch(a){return console.error(`Error extracting date for ${n.file.name}:`,a),null}}showEntryContextMenu(n,l){let a=l.file,i=dn.Menu.forEvent(n);this.app.workspace.handleLinkContextMenu(i,a.path,""),i.addItem(r=>r.setSection("danger").setTitle("Delete file").setIcon("lucide-trash-2").setWarning(!0).onClick(()=>this.app.fileManager.promptForDeletion(a)))}async updateEntryDates(n,l,a){if(!this.startDateProp)return;let i=n.file,r=this.startDateProp,s=this.endDateProp,o=r.startsWith("note.")?r.slice(5):null,u=s!=null&&s.startsWith("note.")?s.slice(5):null;o!==null&&(!this.endDateProp||u!==null)&&await this.app.fileManager.processFrontMatter(i,h=>{let d=f=>{let y=f.getFullYear(),b=String(f.getMonth()+1).padStart(2,"0"),A=String(f.getDate()).padStart(2,"0");return`${y}-${b}-${A}`};h[o]=d(l),this.endDateProp&&a&&u&&(h[u]=d(a))})}setEphemeralState(n){}getEphemeralState(){return{}}static getViewOptions(){return[{displayName:"Date properties",type:"group",items:[{displayName:"Start date",type:"property",key:"startDate",placeholder:"Property"},{displayName:"End date (optional)",type:"property",key:"endDate",placeholder:"Property"}]},{displayName:"Calendar options",type:"group",items:[{displayName:"Week starts on",type:"dropdown",key:"weekStartDay",default:"monday",options:{sunday:"Sunday",monday:"Monday",tuesday:"Tuesday",wednesday:"Wednesday",thursday:"Thursday",friday:"Friday",saturday:"Saturday"}}]}]}};var vu=class extends DS.Plugin{onload(){this.registerView(__cbEventViewType,(e)=>new __cbEventView(e,this));this.app.workspace.hoverLinkSources.bases={display:"Calendar Bases",defaultMod:!1},this.registerBasesView(ng,{name:"Calendar",icon:"lucide-calendar",factory:(e,n)=>new Dr(e,n),options:()=>Dr.getViewOptions()})}onunload(){delete this.app.workspace.hoverLinkSources.bases}};
+var ES=require("obsidian"),et=dt(gn());var pS=dt(gn());var gS=dt(gn()),hu=(0,gS.createContext)(void 0);var mS=()=>(0,pS.useContext)(hu);var $e=dt(Ar()),SS=({entries:t,weekStartDay:e,properties:n,onEntryClick:l,onEntryContextMenu:a,onEventDrop:i,editable:r,calendarHandleRef:s})=>{var v;let o=mS(),u=(0,et.useRef)(null),c=(0,et.useRef)({hoverPopover:null});(0,et.useEffect)(()=>(s&&(s.current={updateSize:()=>{var m;return(m=u.current)==null?void 0:m.getApi().updateSize()}}),()=>{s&&(s.current=null)}),[s]);(0,et.useEffect)(()=>{__cbCloseCategoryDetail();return()=>__cbCloseCategoryDetail()},[]),(0,et.useEffect)(()=>{__cbCloseCategoryDetail()},[t]);let __cbRawH=t.map(m=>{let C=m.endDate;if(m.endDate){let R=new Date(m.startDate.getFullYear(),m.startDate.getMonth(),m.startDate.getDate()),_=new Date(m.endDate.getFullYear(),m.endDate.getMonth(),m.endDate.getDate());R.getTime()===_.getTime()?C=void 0:(C=new Date(m.endDate),C.setDate(C.getDate()+1))}return{id:m.entry.file.path+"#"+m.occurrence,title:m.entry.file.basename,start:m.startDate,end:C,allDay:!0,extendedProps:{entry:m.entry,originalEndDate:m.endDate,occurrence:m.occurrence}}}),h=__cbGroupCalendarEvents(__cbRawH,n,o),d=(0,et.useCallback)(m=>{let Q=m.event.extendedProps.categoryGroup;if(Q){m.jsEvent.preventDefault();m.jsEvent.stopPropagation();__cbOpenCategoryView(Q,o);return;}let C=m.jsEvent.target,R=m.event.extendedProps.entry,_=m.jsEvent.ctrlKey||m.jsEvent.metaKey;if(C.closest("a.tag")||C.closest(".internal-link"))return;let N=C.closest("a.external-link");N!=null&&N.href||(m.jsEvent.preventDefault(),l(R,_))},[o,l]),f=(0,et.useRef)(new WeakMap),y=(0,et.useCallback)(m=>{let Q=m.event.extendedProps.categoryGroup;if(Q){__cbQueueCategoryDetail(Q,m.el,o);return;}let C=m.event.extendedProps.entry,R=m.el;o&&o.workspace.trigger("hover-link",{event:m.jsEvent,source:"bases",hoverParent:c.current,targetEl:R,linktext:C.file.path});let _=f.current.get(R);_&&R.removeEventListener("contextmenu",_);let T=M=>{M.preventDefault();let N={nativeEvent:M,currentTarget:R,target:M.target,preventDefault:()=>M.preventDefault(),stopPropagation:()=>M.stopPropagation()};a(N,C)};f.current.set(R,T),R.addEventListener("contextmenu",T)},[o,a]),b=(0,et.useCallback)(async m=>{if(!i){m.revert();return}let C=m.event.extendedProps.entry,R=m.event.extendedProps.originalEndDate,_=m.event.start,T=m.event.end;if(!_){m.revert();return}let M;R&&(T?(M=new Date(T),M.setDate(M.getDate()-1)):M=new Date(_));try{await i(C,_,M)}catch(N){m.revert()}},[i]),A=(0,et.useCallback)(m=>{if(!m||!m.isTruthy())return!1;let C=m.toString();return!!(C&&C.trim().length>0)},[]),g=({value:m})=>{let C=(0,et.useCallback)(R=>{if(R&&o){for(;R.firstChild;)R.removeChild(R.firstChild);if(!(m instanceof ES.DateValue)){m.renderTo(R,o.renderContext);return}if("date"in m&&m.date&&m.date instanceof Date){"time"in m&&m.time?R.appendChild(document.createTextNode(m.date.toLocaleDateString(void 0,{year:"numeric",month:"short",day:"numeric",hour:"2-digit",minute:"2-digit"}))):R.appendChild(document.createTextNode(m.date.toLocaleDateString(void 0,{year:"numeric",month:"short",day:"numeric"})));return}}},[m]);return(0,$e.jsx)("span",{ref:C})},p=(0,et.useCallback)(m=>{let Q=m.event.extendedProps.categoryGroup;if(Q)return (0,$e.jsxs)("div",{title:Q.label+" · "+Q.count+" / "+Q.total,"aria-label":Q.label+" "+Q.count+" 条，共 "+Q.total+" 条",className:"bases-calendar-event-content review-category-summary review-category-summary-"+Q.category,children:[(0,$e.jsx)("span",{className:"review-category-icon",children:Q.icon}),(0,$e.jsx)("span",{className:"review-category-label",children:Q.label}),(0,$e.jsx)("span",{className:"review-category-count",children:Q.count+"/"+Q.total})]});if(!o)return null;let C=m.event.extendedProps.entry,R=[];for(let _ of n){let T=O1(C,_);if(T&&Array.isArray(T.data))T=T.data[m.event.extendedProps.occurrence];if(T&&A(T))R.push({propertyId:_,value:T})}if(R.length>0){let _=R[0],T=R.slice(1);return(0,$e.jsxs)("div",{className:"bases-calendar-event-content",children:[(0,$e.jsx)("div",{className:"bases-calendar-event-title",children:(0,$e.jsx)(g,{value:_.value})}),T.length>0&&(0,$e.jsx)("div",{className:"bases-calendar-event-properties",children:T.map(({propertyId:M,value:N})=>(0,$e.jsx)("div",{className:"bases-calendar-event-property",children:(0,$e.jsx)("span",{className:"bases-calendar-event-property-value",children:(0,$e.jsx)(g,{value:N})})},M))})]})}else return(0,$e.jsx)("div",{className:"bases-calendar-event-content",children:(0,$e.jsx)("div",{className:"bases-calendar-event-title",children:C.file.basename})})},[n,o,A]);return(0,$e.jsx)(ka,{ref:u,plugins:[oS,dS],initialView:"dayGridMonth",firstDay:e,headerToolbar:{left:"",center:"title",right:"prev,today,next"},locale:{code:"zh-cn",week:{dow:1,doy:4},buttonText:{prev:"上月",next:"下月",today:"今天",year:"年",month:"月",week:"周",day:"日",list:"日程"},weekText:"周",allDayText:"全天",moreLinkText:function(n){return "另外 "+n+" 类"},noEventsText:"没有事件显示"},navLinks:!1,events:h,eventContent:p,eventClick:d,eventMouseEnter:y,eventMouseLeave:m=>{if(m.event.extendedProps.categoryGroup)__cbLeaveCategoryDetail(m.el)},eventOrder:(a,b)=>(a.extendedProps.categoryRank??99)-(b.extendedProps.categoryRank??99),eventDrop:m=>void b(m),height:"auto",dayMaxEvents:4,fixedWeekCount:!0,fixedMirrorParent:(v=document.body)!=null?v:void 0,eventDurationEditable:!1,editable:r})};function O1(t,e){try{return t.getValue(e)}catch(n){return null}}var pu=dt(Ar()),ng="calendar",Dr=class extends dn.BasesView{constructor(n,l){super(n);this.type=ng;this.root=null;this.calendarHandleRef=mu.default.createRef();this.entries=[];this.startDateProp=null;this.endDateProp=null;this.weekStartDay=1;this.scrollEl=l,this.containerEl=l.createDiv({cls:"bases-calendar-container is-loading",attr:{tabIndex:0}})}onload(){}onunload(){this.root&&(this.root.unmount(),this.root=null),this.entries=[]}onResize(){var n;(n=this.calendarHandleRef.current)==null||n.updateSize()}focus(){this.containerEl.focus({preventScroll:!0})}onDataUpdated(){this.containerEl.removeClass("is-loading"),this.loadConfig(),this.updateCalendar()}loadConfig(){var a;this.startDateProp=this.config.getAsPropertyId("startDate"),this.endDateProp=this.config.getAsPropertyId("endDate");let n=this.config.get("weekStartDay"),l={sunday:0,monday:1,tuesday:2,wednesday:3,thursday:4,friday:5,saturday:6};this.weekStartDay=n&&(a=l[n])!=null?a:1}updateCalendar(){var n,l;if(!this.data||!this.startDateProp){(n=this.root)==null||n.unmount(),this.root=null,this.containerEl.empty(),this.containerEl.createDiv("bases-calendar-empty").textContent="Configure a start date property to display entries";return}this.entries=[];for(let a of this.data.data){let q=O1(a,this.startDateProp),d=q&&Array.isArray(q.data)?q.data:[q];let r=this.endDateProp&&(l=this.extractDate(a,this.endDateProp))!=null?l:void 0;for(let z=0;z<d.length;z++){let i=d[z];if(i instanceof dn.DateValue&&i.date instanceof Date)this.entries.push({entry:a,startDate:i.date,endDate:r,occurrence:z})}}this.renderReactCalendar()}renderReactCalendar(){this.root||(this.root=(0,AS.createRoot)(this.containerEl)),this.root.render((0,pu.jsx)(mu.StrictMode,{children:(0,pu.jsx)(hu.Provider,{value:this.app,children:(0,pu.jsx)(SS,{entries:this.entries,weekStartDay:this.weekStartDay,properties:this.config.getOrder()||[],onEntryClick:(n,l)=>{this.app.workspace.openLinkText(n.file.path,"",l)},onEntryContextMenu:(n,l)=>{n.preventDefault(),this.showEntryContextMenu(n.nativeEvent,l)},onEventDrop:(n,l,a)=>this.updateEntryDates(n,l,a),editable:this.isEditable(),calendarHandleRef:this.calendarHandleRef})})}))}isEditable(){return!this.startDateProp||(0,dn.parsePropertyId)(this.startDateProp).type!=="note"?!1:this.endDateProp?(0,dn.parsePropertyId)(this.endDateProp).type==="note":!0}extractDate(n,l){try{let a=n.getValue(l);return!a||!(a instanceof dn.DateValue)?null:"date"in a&&a.date&&a.date instanceof Date?a.date:null}catch(a){return console.error(`Error extracting date for ${n.file.name}:`,a),null}}showEntryContextMenu(n,l){let a=l.file,i=dn.Menu.forEvent(n);this.app.workspace.handleLinkContextMenu(i,a.path,""),i.addItem(r=>r.setSection("danger").setTitle("Delete file").setIcon("lucide-trash-2").setWarning(!0).onClick(()=>this.app.fileManager.promptForDeletion(a)))}async updateEntryDates(n,l,a){if(!this.startDateProp)return;let i=n.file,r=this.startDateProp,s=this.endDateProp,o=r.startsWith("note.")?r.slice(5):null,u=s!=null&&s.startsWith("note.")?s.slice(5):null;o!==null&&(!this.endDateProp||u!==null)&&await this.app.fileManager.processFrontMatter(i,h=>{let d=f=>{let y=f.getFullYear(),b=String(f.getMonth()+1).padStart(2,"0"),A=String(f.getDate()).padStart(2,"0");return`${y}-${b}-${A}`};h[o]=d(l),this.endDateProp&&a&&u&&(h[u]=d(a))})}setEphemeralState(n){}getEphemeralState(){return{}}static getViewOptions(){return[{displayName:"Date properties",type:"group",items:[{displayName:"Start date",type:"property",key:"startDate",placeholder:"Property"},{displayName:"End date (optional)",type:"property",key:"endDate",placeholder:"Property"}]},{displayName:"Calendar options",type:"group",items:[{displayName:"Week starts on",type:"dropdown",key:"weekStartDay",default:"monday",options:{sunday:"Sunday",monday:"Monday",tuesday:"Tuesday",wednesday:"Wednesday",thursday:"Thursday",friday:"Friday",saturday:"Saturday"}}]}]}};var vu=class extends DS.Plugin{onload(){this.registerView(__cbEventViewType,(e)=>new __cbEventView(e,this));this.app.workspace.hoverLinkSources.bases={display:"Calendar Bases",defaultMod:!1},this.registerBasesView(ng,{name:"Calendar",icon:"lucide-calendar",factory:(e,n)=>new Dr(e,n),options:()=>Dr.getViewOptions()})}onunload(){delete this.app.workspace.hoverLinkSources.bases}};
 
-var __cbSubjectAll="__all_subjects__",__cbSubjectUncategorized="__uncategorized__",__cbSubjectFilter="__all_subjects__",__cbQueueViewType="review-queue",__cbReviewOffsets=[0,1,2,4,7,15,30,90,180],__cbRefreshers=new Set(),__cbActivePlugin=null;
-function __cbFileSubject(file,app){let fm=app&&app.metadataCache.getFileCache(file)?.frontmatter,value=fm&&fm["学科"];return typeof value==="string"?value.trim():"";}
-function __cbMatchesSubject(file,app){if(__cbSubjectFilter===__cbSubjectAll)return true;let subject=__cbFileSubject(file,app);return __cbSubjectFilter===__cbSubjectUncategorized?!subject:__cbSubjectFilter==="subject:"+subject;}
-function __cbSubjects(app){let subjects=new Set();for(let file of app.vault.getMarkdownFiles()){if(!file.path.startsWith("笔记/"))continue;let subject=__cbFileSubject(file,app);if(subject)subjects.add(subject);}return Array.from(subjects).sort(function(a,b){return a.localeCompare(b,"zh-CN");});}
-function __cbAddSubjectFilter(toolbar,app){let label=document.createElement("label");label.className="review-subject-filter";let caption=document.createElement("span");caption.textContent="学科";let select=document.createElement("select");select.className="dropdown";let choices=[[__cbSubjectAll,"全部学科"],[__cbSubjectUncategorized,"未分类"],...__cbSubjects(app).map(function(subject){return ["subject:"+subject,subject];})];if(!choices.some(function(choice){return choice[0]===__cbSubjectFilter;}))__cbSubjectFilter=__cbSubjectAll;for(let choice of choices){let option=document.createElement("option");option.value=choice[0];option.textContent=choice[1];select.appendChild(option);}select.value=__cbSubjectFilter;select.addEventListener("change",function(){__cbSubjectFilter=select.value;__cbCloseCategoryDetail();for(let refresh of Array.from(__cbRefreshers))refresh();});label.append(caption,select);toolbar.appendChild(label);return select;}
-function __cbTodayParts(){return __cbDayPartsFromDate(new Date());}
-function __cbNoteReviewState(file,app){let fm=app.metadataCache.getFileCache(file)?.frontmatter;if(!fm)return null;let learn=__cbParseDayValue(fm["学习日期"]);if(!learn)return null;let checked=0,next=-1;for(let i=0;i<9;i++){if(fm["复习"+(i+1)]===true)checked++;else if(next<0)next=i;}return {checked:checked,next:next,due:next<0?null:learn.t+__cbReviewOffsets[next]*86400000};}
-function __cbBuildReviewQueue(app){let today=__cbTodayParts(),items=[];for(let file of app.vault.getMarkdownFiles()){if(file.extension!=="md"||!file.path.startsWith("笔记/"))continue;if(!__cbMatchesSubject(file,app))continue;let state=__cbNoteReviewState(file,app);if(!state||state.next<0||state.due>today.t)continue;let due=new Date(state.due),dueKey=due.getUTCFullYear()+"-"+String(due.getUTCMonth()+1).padStart(2,"0")+"-"+String(due.getUTCDate()).padStart(2,"0"),overdue=Math.floor((today.t-state.due)/86400000);items.push({file:file,subject:__cbFileSubject(file,app)||"未分类",checked:state.checked,index:state.next,due:state.due,dueKey:dueKey,status:overdue?"🔴 逾期 "+overdue+" 天":"🟡 今天复习"});}items.sort(function(a,b){return a.due-b.due||a.file.basename.localeCompare(b.file.basename,"zh-CN");});return items;}
-var __cbReviewQueueView=class extends dn.BasesView{
- constructor(config,scrollEl){super(config);this.type=__cbQueueViewType;this.containerEl=scrollEl.createDiv({cls:"review-queue"});this.__cbRenderTimer=0;}
- onload(){this.__cbRefresh=()=>this.__cbRender();__cbRefreshers.add(this.__cbRefresh);this.registerEvent(this.app.metadataCache.on("changed",file=>{if(file&&file.path&&file.path.startsWith("笔记/"))this.__cbScheduleRender();}));this.registerEvent(this.app.vault.on("create",file=>{if(file&&file.path&&file.path.startsWith("笔记/"))this.__cbScheduleRender();}));this.registerEvent(this.app.vault.on("rename",(file,oldPath)=>{if((file&&file.path&&file.path.startsWith("笔记/"))||(oldPath&&oldPath.startsWith("笔记/")))this.__cbScheduleRender();}));this.registerEvent(this.app.vault.on("delete",file=>{if(file&&file.path&&file.path.startsWith("笔记/"))this.__cbScheduleRender();}));this.__cbRender();}
- onunload(){__cbRefreshers.delete(this.__cbRefresh);if(this.__cbRenderTimer)window.clearTimeout(this.__cbRenderTimer);}
- onDataUpdated(){this.__cbRender();}
- __cbScheduleRender(){if(this.__cbRenderTimer)window.clearTimeout(this.__cbRenderTimer);this.__cbRenderTimer=window.setTimeout(()=>{this.__cbRenderTimer=0;this.__cbRender();},140);}
- __cbRender(){let app=this.app,root=this.containerEl;if(!root||!app)return;root.replaceChildren();let toolbar=document.createElement("div");toolbar.className="review-toolbar";__cbAddSubjectFilter(toolbar,app);let items=__cbBuildReviewQueue(app),count=document.createElement("span");count.className="review-queue-count";count.textContent=items.length+" 篇";toolbar.appendChild(count);let undo=document.createElement("button");undo.type="button";undo.className="review-undo";undo.textContent="撤销上次";undo.disabled=!__cbActivePlugin||!__cbActivePlugin.__cbLastReview||__cbActivePlugin.__cbReviewBusy;undo.addEventListener("click",()=>{void __cbUndoReview(__cbActivePlugin);});toolbar.appendChild(undo);root.appendChild(toolbar);let list=document.createElement("div");list.className="review-queue-list";if(!items.length){let empty=document.createElement("div");empty.className="review-queue-empty";empty.textContent="当前没有到期或逾期的复习。";list.appendChild(empty);}else for(let item of items){let row=document.createElement("div");row.className="review-queue-row";let note=document.createElement("div");note.className="review-queue-note";let link=document.createElement("a");link.className="internal-link";link.href=item.file.path;link.dataset.href=item.file.path;link.textContent=item.file.basename;link.addEventListener("click",event=>{event.preventDefault();app.workspace.openLinkText(item.file.path,"",event.ctrlKey||event.metaKey);});let subject=document.createElement("span");subject.className="review-queue-subject";subject.textContent=item.subject;note.append(link,subject);let progress=document.createElement("span");progress.className="review-queue-progress";progress.textContent=item.checked+" / 9";let schedule=document.createElement("div");schedule.className="review-queue-schedule";let status=document.createElement("span");status.className="review-queue-status";status.textContent=item.status;let time=document.createElement("time");time.dateTime=item.dueKey;time.textContent=item.dueKey;schedule.append(status,time);let complete=document.createElement("button");complete.type="button";complete.className="mod-cta review-complete";complete.textContent="完成复习"+(item.index+1);complete.disabled=!!(__cbActivePlugin&&__cbActivePlugin.__cbReviewBusy);complete.addEventListener("click",()=>{void __cbCompleteReview(__cbActivePlugin,item.file.path);});row.append(note,progress,schedule,complete);list.appendChild(row);}root.appendChild(list);}
-};
-async function __cbCompleteReview(plugin,path){if(!plugin||plugin.__cbReviewBusy)return;plugin.__cbReviewBusy=true;for(let refresh of Array.from(__cbRefreshers))refresh();try{let file=plugin.app.vault.getAbstractFileByPath(path);if(!file||file.extension!=="md")throw new Error("找不到笔记");let completed=null,today=__cbTodayParts();await plugin.app.fileManager.processFrontMatter(file,fm=>{let learn=__cbParseDayValue(fm["学习日期"]);if(!learn)return;let next=-1;for(let i=0;i<9;i++)if(fm["复习"+(i+1)]!==true){next=i;break;}if(next<0||learn.t+__cbReviewOffsets[next]*86400000>today.t)return;let property="复习"+(next+1);fm[property]=true;completed=property;});if(!completed){new DS.Notice("这篇笔记已更新，当前没有到期的复习。",3500);return;}plugin.__cbLastReview={path:path,property:completed};new DS.Notice("已完成"+completed,2500);}catch(error){console.error("Review queue completion failed",error);new DS.Notice("复习未完成，请检查笔记属性。",4000);}finally{plugin.__cbReviewBusy=false;for(let refresh of Array.from(__cbRefreshers))refresh();}}
-async function __cbUndoReview(plugin){if(!plugin||plugin.__cbReviewBusy||!plugin.__cbLastReview)return;plugin.__cbReviewBusy=true;let action=plugin.__cbLastReview;try{let file=plugin.app.vault.getAbstractFileByPath(action.path),undone=false;if(!file||file.extension!=="md")throw new Error("找不到笔记");await plugin.app.fileManager.processFrontMatter(file,fm=>{if(fm[action.property]===true){fm[action.property]=false;undone=true;}});plugin.__cbLastReview=null;new DS.Notice(undone?"已撤销"+action.property:"该复习已被修改，无法撤销。",3000);}catch(error){console.error("Review queue undo failed",error);new DS.Notice("撤销失败，请检查笔记属性。",4000);}finally{plugin.__cbReviewBusy=false;for(let refresh of Array.from(__cbRefreshers))refresh();}}
+// ReviewNotes · 学科筛选与复习进度
+const __cbSubjectAll = "__all_subjects__";
+const __cbSubjectUncategorized = "__uncategorized__";
+const __cbQueueViewType = "review-queue";
+const __cbEventOffsets = [0, 1, 2, 4, 7, 15, 30, 90, 180];
+const __cbRefreshers = new Set();
+let __cbSubjectFilter = __cbSubjectAll;
+let __cbActivePlugin = null;
+
+function __cbFileSubject(file, app) {
+  const value = app.metadataCache.getFileCache(file)?.frontmatter?.["学科"];
+  return typeof value === "string" ? value.trim() : "";
+}
+
+function __cbMatchesSubject(file, app) {
+  if (__cbSubjectFilter === __cbSubjectAll) return true;
+  const subject = __cbFileSubject(file, app);
+  return __cbSubjectFilter === __cbSubjectUncategorized ? !subject : __cbSubjectFilter === "subject:" + subject;
+}
+
+function __cbSetSubject(value) {
+  __cbSubjectFilter = value;
+  __cbCloseCategoryDetail();
+  for (const refresh of __cbRefreshers) refresh();
+}
+
+function __cbUpdateSubjectFilter(select, app) {
+  const subjects = new Set();
+  for (const file of app.vault.getMarkdownFiles()) {
+    if (!file.path.startsWith("笔记/")) continue;
+    const subject = __cbFileSubject(file, app);
+    if (subject) subjects.add(subject);
+  }
+  // 学科被改名或删除时保留当前筛选，避免突然切换到其他学科。
+  if (__cbSubjectFilter.startsWith("subject:")) subjects.add(__cbSubjectFilter.slice(8));
+  const options = [[__cbSubjectAll, "全部学科"], [__cbSubjectUncategorized, "未分类"]];
+  for (const subject of [...subjects].sort((a, b) => a.localeCompare(b, "zh-CN"))) {
+    options.push(["subject:" + subject, subject]);
+  }
+  if (options.length !== select.length || options.some(([value], i) => select.options[i].value !== value)) {
+    select.empty();
+    for (const [value, text] of options) select.createEl("option", { text, attr: { value } });
+  }
+  select.value = __cbSubjectFilter;
+}
+
+function __cbAddSubjectFilter(toolbar, app) {
+  const label = toolbar.createEl("label", { cls: "review-subject-filter" });
+  label.createSpan({ text: "学科" });
+  const select = label.createEl("select", { cls: "dropdown" });
+  __cbUpdateSubjectFilter(select, app);
+  select.addEventListener("change", () => __cbSetSubject(select.value));
+  return select;
+}
+
+function __cbReviewState(fm) {
+  const learn = __cbParseDayValue(fm?.["学习日期"]);
+  if (!learn) return null;
+  const done = __cbEventOffsets.map((_, i) => fm["复习" + (i + 1)] === true);
+  const index = done.indexOf(false);
+  const due = index < 0 ? null : learn.t + __cbEventOffsets[index] * 86400000;
+  return { done, index, due };
+}
+
+function __cbDateKey(time) {
+  return new Date(time).toISOString().slice(0, 10);
+}
+
+function __cbIsReviewFile(app, file) {
+  return file.extension === "md" && file.path.startsWith("笔记/") && app.vault.getAbstractFileByPath(file.path) === file;
+}
+
+function __cbBuildReviewQueue(app) {
+  const today = __cbDayPartsFromDate(new Date()).t;
+  const items = [];
+  let upcoming = null;
+  let scheduled = 0;
+  for (const file of app.vault.getMarkdownFiles()) {
+    if (!file.path.startsWith("笔记/") || !__cbMatchesSubject(file, app)) continue;
+    const state = __cbReviewState(app.metadataCache.getFileCache(file)?.frontmatter);
+    if (!state) continue;
+    scheduled++;
+    if (state.index < 0) continue;
+    if (state.due > today) {
+      if (upcoming === null || state.due < upcoming) upcoming = state.due;
+      continue;
+    }
+    const daysLate = (today - state.due) / 86400000;
+    items.push({
+      ...state, file, subject: __cbFileSubject(file, app) || "未分类",
+      status: daysLate ? "overdue" : "today",
+      label: daysLate ? "逾期 " + daysLate + " 天" : "今天到期"
+    });
+  }
+  items.sort((a, b) => a.due - b.due || a.file.basename.localeCompare(b.file.basename, "zh-CN"));
+  return { items, upcoming, scheduled };
+}
+
+function __cbButton(parent, cls, text, click) {
+  const button = parent.createEl("button", { cls, text, type: "button" });
+  button.addEventListener("click", click);
+  return button;
+}
+
+// 换篇或刷新列表后，原位置可能已是另一篇的按钮，浏览器也可能重置连击次数。
+function __cbGuardReviewClicks(container) {
+  let last;
+  container.addEventListener("click", event => {
+    if (event.detail === 0 || !event.target.closest("button")) return;
+    const { clientX: x, clientY: y, timeStamp: time } = event;
+    const sameSpot = last && time - last.time < 300 && Math.hypot(x - last.x, y - last.y) < 6;
+    if (event.detail > 1 || sameSpot) {
+      event.stopPropagation();
+      return;
+    }
+    last = { x, y, time };
+  }, true);
+  container.addEventListener("keydown", event => {
+    if (event.repeat && event.key === "Enter") event.preventDefault();
+  });
+}
+
+function __cbWatchNotes(view, refresh) {
+  let timer;
+  const schedule = (file, oldPath) => {
+    if (!file.path.startsWith("笔记/") && !oldPath?.startsWith("笔记/")) return;
+    window.clearTimeout(timer);
+    timer = window.setTimeout(refresh, 140);
+  };
+  view.registerEvent(view.app.metadataCache.on("changed", file => schedule(file)));
+  view.registerEvent(view.app.vault.on("create", file => schedule(file)));
+  view.registerEvent(view.app.vault.on("delete", file => schedule(file)));
+  view.registerEvent(view.app.vault.on("rename", schedule));
+  __cbRefreshers.add(refresh);
+  view.register(() => {
+    window.clearTimeout(timer);
+    __cbRefreshers.delete(refresh);
+  });
+}
+
+class __cbReviewQueueView extends dn.BasesView {
+  constructor(config, scrollEl) {
+    super(config);
+    this.type = __cbQueueViewType;
+    this.containerEl = scrollEl.createDiv({ cls: "review-queue" });
+    this.status = "all";
+    this.page = 0;
+  }
+
+  onload() {
+    const top = this.containerEl.createDiv({ cls: "review-queue-top" });
+    const tabs = top.createDiv({ cls: "review-status-tabs", attr: { role: "group", "aria-label": "到期状态" } });
+    this.tabs = new Map();
+    for (const [key, label] of [["all", "全部"], ["overdue", "逾期"], ["today", "今天"]]) {
+      const tab = __cbButton(tabs, "review-status-tab", label, () => {
+        this.status = key;
+        this.page = 0;
+        this.renderList();
+      });
+      tab.dataset.status = key;
+      this.tabs.set(key, { tab, count: tab.createSpan({ cls: "review-queue-count" }) });
+    }
+    this.start = __cbButton(top, "mod-cta review-start", "开始复习", () => {
+      if (this.filtered.length) new __cbReviewSession(__cbActivePlugin, this.filtered).open();
+    });
+
+    const tools = this.containerEl.createDiv({ cls: "review-queue-tools" });
+    this.subject = __cbAddSubjectFilter(tools, this.app);
+    this.search = tools.createEl("input", {
+      type: "search", cls: "review-search", placeholder: "搜索笔记名或学科", attr: { "aria-label": "搜索笔记名或学科" }
+    });
+    this.search.addEventListener("input", () => {
+      this.page = 0;
+      this.renderList();
+    });
+    this.search.addEventListener("keydown", event => event.stopPropagation());
+    this.undo = __cbButton(tools, "review-undo", "撤销上次", () => __cbUndoReview(__cbActivePlugin));
+    this.list = this.containerEl.createDiv({ cls: "review-queue-list" });
+    __cbGuardReviewClicks(this.list);
+    this.pager = this.containerEl.createDiv({ cls: "review-queue-pager" });
+    this.prev = __cbButton(this.pager, "review-prev", "上一页", () => this.changePage(-1));
+    this.pageInfo = this.pager.createSpan({ attr: { "aria-live": "polite" } });
+    this.next = __cbButton(this.pager, "review-next", "下一页", () => this.changePage(1));
+    this.pageSize = this.getPageSize();
+    this.registerDomEvent(this.containerEl.win, "resize", () => {
+      const size = this.getPageSize();
+      if (size === this.pageSize) return;
+      // 窗口高度改变时，让原来本页的第一篇仍在当前页内。
+      this.page = Math.floor(this.page * this.pageSize / size);
+      this.pageSize = size;
+      this.renderList();
+    });
+    __cbWatchNotes(this, () => this.refresh());
+    this.refresh();
+  }
+
+  onDataUpdated() {
+    if (this.list) this.refresh();
+  }
+
+  refresh() {
+    if (this.lastSubject !== __cbSubjectFilter) this.page = 0;
+    this.lastSubject = __cbSubjectFilter;
+    __cbUpdateSubjectFilter(this.subject, this.app);
+    this.queue = __cbBuildReviewQueue(this.app);
+    this.renderList();
+  }
+
+  getPageSize() {
+    // 与首页六周月历使用相同的可用高度，每行按约 64px 估算。
+    const height = this.containerEl.win.innerHeight - 400;
+    return Math.max(5, Math.min(9, Math.floor(height / 64)));
+  }
+
+  changePage(delta) {
+    this.page += delta;
+    this.renderList();
+    if (this.containerEl.getBoundingClientRect().top < 0) this.containerEl.scrollIntoView({ block: "start" });
+  }
+
+  renderList() {
+    const query = this.search.value.trim().toLocaleLowerCase();
+    const matches = this.queue.items.filter(item =>
+      item.file.basename.toLocaleLowerCase().includes(query) || item.subject.toLocaleLowerCase().includes(query)
+    );
+    const overdue = matches.filter(item => item.status === "overdue").length;
+    const counts = { all: matches.length, overdue, today: matches.length - overdue };
+    for (const [key, { tab, count }] of this.tabs) {
+      tab.setAttribute("aria-pressed", String(this.status === key));
+      count.setText(String(counts[key]));
+    }
+    this.filtered = this.status === "all" ? matches : matches.filter(item => item.status === this.status);
+    const last = __cbActivePlugin?.__cbLastReview;
+    this.undo.hidden = !last;
+    this.undo.title = last ? "撤销《" + last.file.basename + "》的" + last.property : "";
+    this.start.disabled = !this.filtered.length;
+    this.start.title = "按当前顺序复习全部 " + this.filtered.length + " 篇";
+    const pages = Math.ceil(this.filtered.length / this.pageSize);
+    this.page = Math.max(0, Math.min(this.page, pages - 1));
+    this.pager.hidden = pages <= 1;
+    this.prev.disabled = this.page === 0;
+    this.next.disabled = this.page >= pages - 1;
+    this.pageInfo.setText("第 " + (this.page + 1) + " / " + pages + " 页");
+    this.list.empty();
+    if (!this.filtered.length) return this.renderEmpty(query);
+    const start = this.page * this.pageSize;
+    for (const item of this.filtered.slice(start, start + this.pageSize)) this.renderRow(item);
+  }
+
+  renderEmpty(query) {
+    const empty = this.list.createDiv({ cls: "review-queue-empty" });
+    const { items, upcoming, scheduled } = this.queue;
+    if (query || (this.status !== "all" && items.length)) {
+      empty.createSpan({ text: "没有符合条件的待办。" });
+      __cbButton(empty, "review-reset", "清除搜索和状态筛选", () => {
+        this.search.value = "";
+        this.status = "all";
+        this.renderList();
+      });
+    } else if (upcoming !== null) {
+      empty.createSpan({ text: "今天没有待办。下次复习在 " + __cbDateKey(upcoming) + "。" });
+    } else if (scheduled) {
+      empty.createSpan({ text: "已完成这 " + scheduled + " 篇笔记的全部复习。" });
+    } else if (__cbSubjectFilter === __cbSubjectAll) {
+      empty.createSpan({ text: "在「笔记」文件夹中新建笔记，填写「学习日期」就能开始复习。" });
+    } else {
+      empty.createSpan({ text: "这个学科还没有复习计划。" });
+    }
+    if (__cbSubjectFilter !== __cbSubjectAll) {
+      __cbButton(empty, "review-reset-subject", "查看全部学科", () => __cbSetSubject(__cbSubjectAll));
+    }
+  }
+
+  renderRow(item) {
+    const row = this.list.createDiv({ cls: "review-queue-row" });
+    const note = row.createDiv({ cls: "review-queue-note" });
+    const link = note.createEl("a", {
+      cls: "internal-link", text: item.file.basename,
+      attr: { href: item.file.path, "data-href": item.file.path, title: item.file.path }
+    });
+    link.addEventListener("click", event => {
+      event.preventDefault();
+      event.stopPropagation();
+      this.app.workspace.openLinkText(item.file.path, "", event.ctrlKey || event.metaKey);
+    });
+    const meta = note.createDiv({ cls: "review-queue-meta" });
+    meta.createSpan({ cls: "review-queue-subject", text: item.subject });
+    const checked = item.done.filter(Boolean).length;
+    const progress = meta.createSpan({ cls: "review-queue-progress", text: checked + " / 9" });
+    const track = progress.createSpan({ cls: "review-steps", attr: { "aria-hidden": "true" } });
+    item.done.forEach((done, i) => {
+      const step = track.createSpan({ title: "复习" + (i + 1) + (done ? " · 已完成" : " · 待复习") });
+      step.toggleClass("is-done", done);
+    });
+    const schedule = row.createDiv({ cls: "review-queue-schedule" });
+    schedule.createSpan({ cls: "review-queue-status is-" + item.status, text: item.label });
+    const date = __cbDateKey(item.due);
+    schedule.createEl("time", { text: date, attr: { datetime: date } });
+    const label = "完成复习" + (item.index + 1);
+    const complete = __cbButton(row, "review-complete", label, async () => {
+      complete.disabled = true;
+      await __cbCompleteReview(__cbActivePlugin, item);
+      complete.disabled = false;
+    });
+    complete.setAttribute("aria-label", item.file.basename + " · " + label);
+  }
+}
+
+// 单次操作只处理用户看到的那个节点，写入前再核对最新的文件内容。
+async function __cbCompleteReview(plugin, item) {
+  if (!plugin || plugin.__cbReviewBusy) return null;
+  const { file, index, due } = item;
+  const property = "复习" + (index + 1);
+  plugin.__cbReviewBusy = true;
+  try {
+    let action = null;
+    if (__cbIsReviewFile(plugin.app, file)) {
+      await plugin.app.fileManager.processFrontMatter(file, fm => {
+        const current = __cbReviewState(fm);
+        if (!__cbIsReviewFile(plugin.app, file) || current?.index !== index || current.due !== due) return;
+        if (due > __cbDayPartsFromDate(new Date()).t) return;
+        fm[property] = true;
+        action = { file, property, date: fm["学习日期"] };
+      });
+    }
+    if (!action) {
+      new DS.Notice("笔记或进度已更新，请查看最新待办。", 3500);
+      return null;
+    }
+    plugin.__cbLastReview = action;
+    new DS.Notice("《" + file.basename + "》已完成" + property, 2200);
+    return action;
+  } catch (error) {
+    console.error("Review queue completion failed", error);
+    new DS.Notice("复习未保存，请检查笔记属性后重试。", 4000);
+    return null;
+  } finally {
+    plugin.__cbReviewBusy = false;
+    for (const refresh of __cbRefreshers) refresh();
+  }
+}
+
+async function __cbUndoReview(plugin) {
+  if (!plugin || plugin.__cbReviewBusy || !plugin.__cbLastReview) return false;
+  const { file, property, date } = plugin.__cbLastReview;
+  plugin.__cbReviewBusy = true;
+  try {
+    let undone = false;
+    if (__cbIsReviewFile(plugin.app, file)) {
+      await plugin.app.fileManager.processFrontMatter(file, fm => {
+        if (!__cbIsReviewFile(plugin.app, file) || fm["学习日期"] !== date || fm[property] !== true) return;
+        fm[property] = false;
+        undone = true;
+      });
+    }
+    plugin.__cbLastReview = null;
+    new DS.Notice(undone ? "已撤销《" + file.basename + "》的" + property : "笔记或进度已变更，无法撤销。", 3000);
+    return undone;
+  } catch (error) {
+    console.error("Review queue undo failed", error);
+    new DS.Notice("撤销失败，请检查笔记属性。", 4000);
+    return false;
+  } finally {
+    plugin.__cbReviewBusy = false;
+    for (const refresh of __cbRefreshers) refresh();
+  }
+}
+
+// 本轮固定每篇的复习节点。即使同一篇还积压了多次，也只展示一次。
+class __cbReviewSession extends DS.Modal {
+  constructor(plugin, items) {
+    super(plugin.app);
+    this.plugin = plugin;
+    this.items = items.slice();
+    this.cursor = 0;
+    this.completed = 0;
+  }
+
+  onOpen() {
+    this.plugin.__cbSession = this;
+    this.modalEl.addClass("review-session");
+    this.position = this.titleEl.createSpan({ cls: "review-session-position" });
+    this.title = this.titleEl.createSpan({ cls: "review-session-title" });
+    this.meta = this.contentEl.createDiv({ cls: "review-session-meta" });
+    this.article = this.contentEl.createDiv({ cls: "review-reading markdown-rendered" });
+    const actions = this.contentEl.createDiv({ cls: "review-session-actions" });
+    __cbGuardReviewClicks(actions);
+    this.undo = __cbButton(actions, "review-undo", "撤销上次", () => this.undoPrevious());
+    this.skip = __cbButton(actions, "review-skip", "跳过", () => this.advance());
+    this.complete = __cbButton(actions, "mod-cta review-advance", "", () => this.completeCurrent());
+    this.showCurrent();
+  }
+
+  onClose() {
+    this.plugin.__cbSession = null;
+    this.reader?.unload();
+    this.contentEl.empty();
+  }
+
+  advance() {
+    this.cursor++;
+    this.showCurrent();
+  }
+
+  async showCurrent() {
+    this.reader?.unload();
+    this.reader = null;
+    this.article.empty();
+    this.article.scrollTop = 0;
+    this.meta.empty();
+    const item = this.items[this.cursor];
+    this.skip.hidden = !item;
+    this.skip.disabled = false;
+    this.undo.hidden = !this.lastAction || this.lastAction !== this.plugin.__cbLastReview;
+    this.undo.disabled = false;
+    this.complete.disabled = false;
+    if (!item) {
+      this.position.setText("本轮结束");
+      this.title.setText("完成 " + this.completed + " 篇，跳过 " + (this.cursor - this.completed) + " 篇");
+      this.article.createEl("p", { text: "跳过的笔记和仍有到期节点的笔记会留在待办里。" });
+      this.complete.setText("返回待办");
+      return;
+    }
+    const { file, index, due, label, subject } = item;
+    this.position.setText("第 " + (this.cursor + 1) + " / " + this.items.length + " 篇");
+    this.title.setText(file.basename);
+    this.meta.createSpan({ text: [subject, "复习" + (index + 1), label, __cbDateKey(due)].join(" · ") });
+    __cbButton(this.meta, "review-open-note", "打开原文", () => {
+      if (!__cbIsReviewFile(this.app, file)) return;
+      this.close();
+      this.app.workspace.getLeaf("tab").openFile(file);
+    });
+    this.complete.disabled = true;
+    this.complete.setText(this.cursor + 1 < this.items.length ? "完成并继续" : "完成复习");
+    const reader = new DS.Component();
+    this.reader = reader;
+    reader.load();
+    const preview = this.article.createDiv();
+    try {
+      if (!__cbIsReviewFile(this.app, file)) throw new Error("找不到笔记");
+      const source = await this.app.vault.cachedRead(file);
+      if (this.reader !== reader || this.plugin.__cbSession !== this) return;
+      const info = DS.getFrontMatterInfo(source);
+      const fm = info.exists ? DS.parseYaml(info.frontmatter) : null;
+      const state = __cbReviewState(fm);
+      if (state?.index !== index || state.due !== due) {
+        preview.setText("这篇笔记的复习计划已变更，请跳过或返回待办。");
+        return;
+      }
+      const body = source.slice(info.contentStart).trim();
+      const lines = body.split(/\r?\n/);
+      if (lines[0] === "# " + file.basename) lines.shift();
+      const text = lines.join("\n").trim();
+      if (text) await DS.MarkdownRenderer.render(this.app, text, preview, file.path, reader);
+      else preview.setText("这篇笔记还没有正文。");
+      if (this.reader === reader && this.plugin.__cbSession === this) this.complete.disabled = false;
+    } catch (error) {
+      preview.setText("无法读取这篇笔记，请跳过或返回待办。");
+    }
+  }
+
+  async completeCurrent() {
+    if (this.cursor === this.items.length) return this.close();
+    this.complete.disabled = this.skip.disabled = this.undo.disabled = true;
+    const action = await __cbCompleteReview(this.plugin, this.items[this.cursor]);
+    if (this.plugin.__cbSession !== this) return;
+    if (!action) return this.showCurrent();
+    this.lastAction = action;
+    this.lastIndex = this.cursor;
+    this.completed++;
+    this.advance();
+  }
+
+  async undoPrevious() {
+    if (this.lastAction !== this.plugin.__cbLastReview) return;
+    this.complete.disabled = this.skip.disabled = this.undo.disabled = true;
+    const undone = await __cbUndoReview(this.plugin);
+    if (this.plugin.__cbSession !== this) return;
+    if (undone) {
+      this.completed--;
+      // 只重新插入刚撤销的笔记，已经跳过的笔记留到下轮。
+      const [item] = this.items.splice(this.lastIndex, 1);
+      this.cursor--;
+      this.items.splice(this.cursor, 0, item);
+    }
+    this.showCurrent();
+  }
+}
+
 var __cbEventViewType="review-category-events";
-var __cbEventOffsets=[0,1,2,4,7,15,30,90,180];
 function __cbParseDayValue(v){
  if(typeof v!=="string")return null;
  let a=v.trim().split("-"); if(a.length!==3||a[0].length!==4||!a[1]||!a[2])return null;
@@ -67,8 +537,7 @@ function __cbBuildCategoryView(dayKey,cat,app){
   if(!fm)continue;
   let l=__cbParseDayValue(fm["学习日期"]);
   if(!l)continue;
-  let done=[],checked=0;
-  for(let i=0;i<9;i++){let v=fm["复习"+(i+1)]===true;done.push(v);if(v)checked++;}
+  const done=__cbEventOffsets.map((_,i)=>fm["复习"+(i+1)]===true);
   if(!__cbMatchesSubject(f,app))continue;
   for(let i=0;i<9;i++){
    let t=l.t+__cbEventOffsets[i]*86400000;
@@ -82,15 +551,24 @@ function __cbBuildCategoryView(dayKey,cat,app){
  members.sort(function(a,b){return a.occurrence-b.occurrence||a.note.localeCompare(b.note);});
  return {dayKey:dayKey,year:want.y,month:want.m,day:want.d,category:cat,icon:cm.icon,label:cm.label,count:members.length,total:total,dayDone:dayDone,members:members};
 }
-function __cbOpenCategoryView(group,app){
- if(!app||!group)return;
- __cbCloseCategoryDetail();
- let leaf=app.workspace.getLeaf("tab");
- let r=leaf.setViewState({type:__cbEventViewType,state:{day:(__cbParseDayValue(group.dayKey)||{}).key||group.dayKey,category:group.category},active:true});
- if(r&&r.then)r.then(function(){try{app.workspace.revealLeaf(leaf);}catch(e){}}).catch(function(e){console.error("Review event view failed to open",e);});
+async function __cbOpenCategoryView(group, app) {
+  __cbCloseCategoryDetail();
+  const origin = app.workspace.activeLeaf;
+  const leaf = app.workspace.getLeaf("tab");
+  try {
+    await leaf.setViewState({
+      type: __cbEventViewType, active: true,
+      state: { day: __cbParseDayValue(group.dayKey).key, category: group.category }
+    });
+    leaf.view.returnLeafId = origin?.id;
+    await app.workspace.revealLeaf(leaf);
+  } catch (error) {
+    console.error("Review event view failed to open", error);
+    new DS.Notice("无法打开复习事件，请重新打开日历。");
+  }
 }
 var __cbEventView=class extends DS.ItemView{
- constructor(leaf){super(leaf);this.__cbState={day:"",category:""};this.__cbRenderTimer=0;}
+ constructor(leaf){super(leaf);this.__cbState={day:"",category:""};}
  getViewType(){return __cbEventViewType;}
  getDisplayText(){let cm=__cbCategories[this.__cbState&&this.__cbState.category];return cm?"复习事件 · "+cm.label:"复习事件";}
  getIcon(){return "lucide-list-checks";}
@@ -98,15 +576,9 @@ var __cbEventView=class extends DS.ItemView{
  async setState(state,result){this.__cbState={day:(state&&state.day)||"",category:(state&&state.category)||""};this.__cbRender();await super.setState(state,result);}
  async onOpen(){
   this.contentEl.addClass("review-events-view");
-  this.__cbRefresh=()=>this.__cbRender();__cbRefreshers.add(this.__cbRefresh);
-  this.registerEvent(this.app.metadataCache.on("changed",(f)=>{if(f&&f.path&&f.path.startsWith("笔记/"))this.__cbScheduleRender();}));
-  this.registerEvent(this.app.vault.on("create",(f)=>{if(f&&f.path&&f.path.startsWith("笔记/"))this.__cbScheduleRender();}));
-  this.registerEvent(this.app.vault.on("rename",(f,oldPath)=>{if((f&&f.path&&f.path.startsWith("笔记/"))||(oldPath&&oldPath.startsWith("笔记/")))this.__cbScheduleRender();}));
-  this.registerEvent(this.app.vault.on("delete",(f)=>{if(f&&f.path&&f.path.startsWith("笔记/"))this.__cbScheduleRender();}));
+  __cbWatchNotes(this, () => this.__cbRender());
   this.__cbRender();
  }
- async onClose(){ __cbRefreshers.delete(this.__cbRefresh);if(this.__cbRenderTimer){window.clearTimeout(this.__cbRenderTimer);this.__cbRenderTimer=0;} }
- __cbScheduleRender(){ if(this.__cbRenderTimer)window.clearTimeout(this.__cbRenderTimer);this.__cbRenderTimer=window.setTimeout(()=>{this.__cbRenderTimer=0;this.__cbRender();},140); }
  __cbRender(){
   if(!this.contentEl)return;
   this.contentEl.replaceChildren();
@@ -114,7 +586,11 @@ var __cbEventView=class extends DS.ItemView{
   let mk=function(tag,cls,txt){let n=document.createElement(tag);if(cls)n.className=cls;if(txt!==undefined&&txt!==null)n.textContent=txt;return n;};
   let inner=mk("div","review-events-inner");
   let top=mk("div","review-events-top");
-  let back=mk("button","review-events-back","← 返回");back.type="button";back.title="关闭事件视图，回到之前的标签页";back.addEventListener("click",()=>{this.leaf.detach();});top.appendChild(back);
+  __cbButton(top, "review-events-back", "← 返回", () => {
+    const origin = this.returnLeafId && this.app.workspace.getLeafById(this.returnLeafId);
+    this.leaf.detach();
+    if (origin) this.app.workspace.revealLeaf(origin);
+  });
   top.appendChild(mk("span","review-events-breadcrumb","复习事件"));
   __cbAddSubjectFilter(top,this.app);
   inner.appendChild(top);
@@ -161,12 +637,45 @@ var __cbEventView=class extends DS.ItemView{
  }
 };
 
-var __cbOriginalCalendarOnload=Dr.prototype.onload,__cbOriginalCalendarOnunload=Dr.prototype.onunload;
-Dr.prototype.onload=function(){__cbOriginalCalendarOnload.call(this);let toolbar=document.createElement("div");toolbar.className="review-toolbar";__cbAddSubjectFilter(toolbar,this.app);this.subjectToolbar=toolbar;this.containerEl.before(toolbar);this.__cbRefresh=()=>this.renderReactCalendar();__cbRefreshers.add(this.__cbRefresh);};
-Dr.prototype.onunload=function(){__cbRefreshers.delete(this.__cbRefresh);this.subjectToolbar&&this.subjectToolbar.remove();return __cbOriginalCalendarOnunload.call(this);};
-var __cbOriginalPluginOnload=vu.prototype.onload,__cbOriginalPluginOnunload=vu.prototype.onunload;
-vu.prototype.onload=function(){__cbOriginalPluginOnload.call(this);__cbActivePlugin=this;this.__cbLastReview=null;this.__cbReviewBusy=false;this.registerBasesView(__cbQueueViewType,{name:"一键复习",icon:"lucide-list-checks",factory:(config,scrollEl)=>new __cbReviewQueueView(config,scrollEl),options:()=>[]});};
-vu.prototype.onunload=function(){if(__cbActivePlugin===this)__cbActivePlugin=null;return __cbOriginalPluginOnunload.call(this);};
+const __cbOriginalCalendarOnload = Dr.prototype.onload;
+const __cbOriginalCalendarUpdate = Dr.prototype.onDataUpdated;
+Dr.prototype.onload = function() {
+  __cbOriginalCalendarOnload.call(this);
+  const toolbar = document.createElement("div");
+  toolbar.className = "review-toolbar";
+  this.subjectSelect = __cbAddSubjectFilter(toolbar, this.app);
+  this.containerEl.before(toolbar);
+  const refresh = () => {
+    __cbUpdateSubjectFilter(this.subjectSelect, this.app);
+    this.renderReactCalendar();
+  };
+  __cbRefreshers.add(refresh);
+  this.register(() => {
+    __cbRefreshers.delete(refresh);
+    toolbar.remove();
+  });
+};
+Dr.prototype.onDataUpdated = function() {
+  if (this.subjectSelect) __cbUpdateSubjectFilter(this.subjectSelect, this.app);
+  __cbOriginalCalendarUpdate.call(this);
+};
+
+const __cbOriginalPluginOnload = vu.prototype.onload;
+vu.prototype.onload = function() {
+  __cbOriginalPluginOnload.call(this);
+  __cbActivePlugin = this;
+  this.__cbLastReview = null;
+  this.__cbReviewBusy = false;
+  this.register(() => {
+    this.__cbSession?.close();
+    if (__cbActivePlugin === this) __cbActivePlugin = null;
+  });
+  this.registerBasesView(__cbQueueViewType, {
+    name: "一键复习", icon: "lucide-list-checks",
+    factory: (config, scrollEl) => new __cbReviewQueueView(config, scrollEl),
+    options: () => []
+  });
+};
 
 /*! Bundled license information:
 
